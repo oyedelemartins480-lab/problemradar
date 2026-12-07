@@ -1,0 +1,125 @@
+import json
+
+import httpx
+import pytest
+
+from radar import db
+from radar.cluster import assign_ids
+from radar.config import Source, load_sources
+from radar.evals import metrics
+from radar.extract import Extraction
+from radar.ingest import RawItem, store_items
+from radar.ingest.fetchers import fetch_html_index, fetch_rss
+from radar.llm import BudgetExceeded, CachedLLM, FakeLLM, LLMResponse, parse_json
+from radar.text import canonical_url, extract_links, html_to_text
+
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel><title>T</title>
+<item><title>Transfers failing in Lagos</title><link>https://ex.com/a?utm_source=x</link>
+<description>Shop owners say transfers fail every evening.</description>
+<pubDate>Mon, 01 Dec 2026 10:00:00 GMT</pubDate></item>
+<item><title>Series A news</title><link>https://ex.com/b</link><description>Raised money.</description></item>
+</channel></rss>"""
+
+
+def src(**kw):
+    base = dict(id="t", name="Test", type="rss", url="https://ex.com/feed", tier="complaints", region="nigeria")
+    return Source(**{**base, **kw})
+
+
+def test_canonical_url_strips_tracking_and_slash():
+    assert canonical_url("https://Ex.com/a/?utm_source=x&id=2#top") == "https://ex.com/a?id=2"
+
+
+def test_html_to_text_and_links():
+    page = '<html><nav>menu</nav><p>Hello <b>world</b></p><a href="/news/one">One</a><a href="/about">A</a></html>'
+    assert "Hello world" in html_to_text(page)
+    assert extract_links(page)[0] == ("/news/one", "One")
+
+
+def test_sources_config_is_valid():
+    srcs = load_sources(include_disabled=True)
+    assert len(srcs) >= 40
+    assert len({s.id for s in srcs}) == len(srcs)
+    tiers = {s.tier for s in srcs}
+    assert {"global_vc", "ai_lab", "regulator", "complaints"} <= tiers
+
+
+def test_parse_json_recovers_fenced_output():
+    assert parse_json('Sure!\n```json\n{"a": 1}\n```') == {"a": 1}
+    assert parse_json('noise {"b": 2} trailing') == {"b": 2}
+
+
+def test_extraction_invariants():
+    e = Extraction.model_validate({"has_problem": True, "problem_statement": "x", "severity": 9,
+                                   "sector": "FinTech", "confidence": 0.3, "region": "mars"})
+    assert e.severity == 5 and e.sector == "fintech" and e.region == "global"
+    assert e.normalised(0.55).has_problem is False  # low confidence demoted
+    no = Extraction(has_problem=False, problem_statement="leftover", severity=3).normalised(0.5)
+    assert no.problem_statement is None and no.severity is None
+
+
+def test_rss_fetch_and_dedupe(fresh_db):
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, text=RSS, headers={"etag": "abc"}))
+    with httpx.Client(transport=transport) as client:
+        res = fetch_rss(src(), {}, client)
+    assert res.error is None and res.etag == "abc" and len(res.items) == 2
+    with db.engine().begin() as conn:
+        assert store_items(conn, src(), res.items) == 2
+        assert store_items(conn, src(), res.items) == 0  # same URLs again: deduped
+
+
+def test_rss_not_modified():
+    transport = httpx.MockTransport(lambda req: httpx.Response(304))
+    with httpx.Client(transport=transport) as client:
+        assert fetch_rss(src(), {"etag": "abc"}, client).not_modified
+
+
+def test_html_index_filters_links():
+    def handler(req):
+        if req.url.path == "/news":
+            return httpx.Response(200, text='<a href="/news/real-post">Real post title</a><a href="/careers">c</a>')
+        return httpx.Response(200, text="<article><p>" + "Body text. " * 40 + "</p></article>",
+                              headers={"content-type": "text/html"})
+    s = src(type="html_index", url="https://ex.com/news", link_pattern=r"^/news/[a-z-]+$")
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        res = fetch_html_index(s, {}, client)
+    assert [i.title for i in res.items] == ["Real post title"]
+
+
+def test_cache_and_budget(fresh_db):
+    class Paid:
+        calls = 0
+
+        def complete(self, **kw):
+            Paid.calls += 1
+            return LLMResponse(text="{}", tokens_in=10, tokens_out=10, cost_usd=0.4)
+
+    llm = CachedLLM(Paid(), budget_usd=0.5)
+    llm.complete(system="s", user="u", model="m", purpose="extract")
+    assert llm.complete(system="s", user="u", model="m", purpose="extract").cached
+    assert Paid.calls == 1
+    llm.complete(system="s", user="u2", model="m", purpose="extract")  # 0.8 spent now
+    with pytest.raises(BudgetExceeded):
+        llm.complete(system="s", user="u3", model="m", purpose="extract")
+
+
+def test_cluster_identity_is_stable():
+    prev = {"keepme": {1, 2, 3}, "other": {9}}
+    ids = assign_ids([{1, 2, 3, 4}, {7, 8}], prev, 0.3)
+    assert ids[0] == "keepme" and ids[1] not in prev
+
+
+def test_metrics():
+    m = metrics([(True, True), (True, False), (False, True), (False, False)])
+    assert m["precision"] == 0.5 and m["recall"] == 0.5 and m["accuracy"] == 0.5
+
+
+def test_fake_llm_detects_pain():
+    out = json.loads(FakeLLM().complete(system="", user="TITLE: x\n\nUsers are frustrated, transfers fail daily in Lagos.",
+                                        model="m", purpose="extract").text)
+    assert out["has_problem"] and out["region"] == "africa" and out["sector"] == "fintech"
+
+
+def test_store_items_handles_missing_content(fresh_db):
+    with db.engine().begin() as conn:
+        assert store_items(conn, src(), [RawItem(url="https://ex.com/z", title="Only a title")]) == 1

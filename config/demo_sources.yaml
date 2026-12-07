@@ -1,0 +1,14 @@
+# Fictional sources used ONLY by `radar demo` so the dashboard can be explored
+# without API keys or network. Nothing here is real data.
+defaults: {max_items: 25, enabled: true, weight: 1.0}
+sources:
+  - {id: demo-vc, name: "Demo VC Requests", type: page, url: "https://example.com/vc", tier: global_vc, region: global, weight: 1.5}
+  - {id: demo-lab, name: "Demo AI Lab Blog", type: rss, url: "https://example.com/lab", tier: ai_lab, region: global, weight: 1.4}
+  - {id: demo-eng, name: "Demo Big Tech Eng", type: rss, url: "https://example.com/eng", tier: bigtech_eng, region: global, weight: 1.1}
+  - {id: demo-hn, name: "Demo Builder Forum", type: rss, url: "https://example.com/hn", tier: builder_community, region: global, weight: 1.2}
+  - {id: demo-africa-news, name: "Demo African Tech News", type: rss, url: "https://example.com/news", tier: africa_news, region: africa, weight: 1.2}
+  - {id: demo-regulator, name: "Demo Regulator Circulars", type: html_index, url: "https://example.com/reg", link_pattern: ".", tier: regulator, region: nigeria, weight: 1.3}
+  - {id: demo-forum, name: "Demo Lagos Forum", type: rss, url: "https://example.com/forum", tier: complaints, region: nigeria, weight: 1.0}
+  - {id: demo-reviews, name: "Demo App Reviews", type: play_reviews, url: "com.example.app", tier: app_reviews, region: nigeria, weight: 1.0}
+  - {id: demo-jobs, name: "Demo Job Board", type: rss, url: "https://example.com/jobs", tier: jobs, region: global, weight: 0.9}
+  - {id: demo-broken, name: "Demo Broken Feed", type: rss, url: "https://example.com/broken", tier: africa_news, region: africa, weight: 1.0}

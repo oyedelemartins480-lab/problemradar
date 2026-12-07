@@ -1,0 +1,1594 @@
+{
+ "generated_at": "2026-12-05T00:22:29.436015Z",
+ "site": {
+  "title": "ProblemRadar",
+  "tagline": "Global signal. Local gaps. Real problems worth building for."
+ },
+ "demo": true,
+ "stats": {
+  "items": 32,
+  "extractions": 32,
+  "problems": 27,
+  "clusters": 7,
+  "bridges": 4,
+  "sources_total": 10,
+  "sources_healthy": 9,
+  "spend_30d_usd": 0.0
+ },
+ "spend": [
+  {
+   "day": "2026-12-05",
+   "usd": 0.0,
+   "tokens": 14824
+  }
+ ],
+ "clusters": [
+  {
+   "id": "37446eb5d5",
+   "title": "Merchant KYC deadline with no tooling",
+   "statement": "Nigerian payment providers must re-verify every merchant within 90 days but lack tooling to do it at scale.",
+   "sector": "fintech",
+   "score": 90.5,
+   "breakdown": {
+    "severity": {
+     "value": 0.85,
+     "weight": 1.0,
+     "points": 17.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.898,
+     "weight": 1.0,
+     "points": 18.0,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 1.0,
+     "weight": 0.8,
+     "points": 16.0,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 1.0,
+     "weight": 0.6,
+     "points": 12.0,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 1.0,
+     "weight": 0.7,
+     "points": 14.0,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.75,
+     "weight": 0.9,
+     "points": 13.5,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 4,
+   "source_count": 4,
+   "is_bridge": true,
+   "first_seen": "2026-11-19T12:22:28.334767Z",
+   "last_seen": "2026-12-03T13:22:28.334767Z",
+   "regions": [
+    "global",
+    "nigeria"
+   ],
+   "tiers": [
+    "africa_news",
+    "complaints",
+    "global_vc",
+    "regulator"
+   ],
+   "brief": {
+    "title": "Merchant KYC deadline with no tooling",
+    "problem": "A new circular requires payment providers to re-verify every merchant within 90 days. Smaller providers do this manually, and POS agents get frozen without being told what is missing.",
+    "who_suffers": "Small Nigerian payment providers and the POS agents on their networks",
+    "why_now": "A regulator deadline 90 days out, plus AI that can now read ID documents reliably.",
+    "global_signal": "Investors are asking for compliance automation for emerging-market fintechs.",
+    "local_gap": "Open: news coverage shows small PSPs using spreadsheets, and no local product is named.",
+    "mvp": "A KYC collection link that PSPs send to merchants: the merchant uploads documents on their phone, AI checks completeness and tells them exactly what is missing, and the PSP gets a dashboard of who is compliant. First user: one small PSP or a POS super-agent.",
+    "validation_questions": [
+     "How many merchants do you need to re-verify, and how are you doing it today?",
+     "What happens if you miss the deadline?",
+     "Who on your team owns this, and what is their budget?"
+    ],
+    "risks": [
+     "Selling to regulated companies is slow",
+     "Data protection obligations",
+     "Large KYC vendors may move down-market"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "POS agents lose income when accounts are frozen for KYC because providers do not say what is missing.",
+     "who": "Nigerian POS agents",
+     "quote": "nobody told us what document was missing. We lost a week of income.",
+     "severity": 5,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "My POS agent account got suspended for KYC",
+     "url": "https://example.com/demo-forum/11",
+     "source": {
+      "id": "demo-forum",
+      "name": "Demo Lagos Forum",
+      "tier": "complaints"
+     },
+     "date": "2026-12-03T13:22:28.334767Z"
+    },
+    {
+     "problem": "Emerging-market fintechs struggle with compliance cost because KYC, KYB and reporting are manual.",
+     "who": "Fintechs in emerging markets",
+     "quote": "spend a large share of headcount on manual compliance",
+     "severity": 4,
+     "region": "global",
+     "why_now": "AI can now read documents reliably.",
+     "existing": [],
+     "title": "We want to fund: compliance automation for fintechs in emerging markets",
+     "url": "https://example.com/demo-vc/12",
+     "source": {
+      "id": "demo-vc",
+      "name": "Demo VC Requests",
+      "tier": "global_vc"
+     },
+     "date": "2026-11-19T12:22:28.334767Z"
+    },
+    {
+     "problem": "Nigerian payment providers must re-verify every merchant within 90 days but lack tooling to do it at scale.",
+     "who": "Nigerian payment service providers and their compliance teams",
+     "quote": "must complete enhanced KYC on every merchant within 90 days",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": "New circular with a 90-day deadline.",
+     "existing": [],
+     "title": "Circular: enhanced merchant KYC for payment service providers",
+     "url": "https://example.com/demo-regulator/9",
+     "source": {
+      "id": "demo-regulator",
+      "name": "Demo Regulator Circulars",
+      "tier": "regulator"
+     },
+     "date": "2026-12-01T15:22:28.334767Z"
+    },
+    {
+     "problem": "Small payment companies struggle to meet KYC deadlines because merchant checks are done manually in spreadsheets.",
+     "who": "Small Nigerian payment companies",
+     "quote": "Most do the checks manually in spreadsheets.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": "Regulator deadline in 90 days.",
+     "existing": [],
+     "title": "Small PSPs scramble to meet KYC deadline",
+     "url": "https://example.com/demo-africa-news/10",
+     "source": {
+      "id": "demo-africa-news",
+      "name": "Demo African Tech News",
+      "tier": "africa_news"
+     },
+     "date": "2026-12-02T14:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 84.9,
+     "size": 4
+    },
+    {
+     "day": "2026-11-29",
+     "score": 81.7,
+     "size": 4
+    },
+    {
+     "day": "2026-11-30",
+     "score": 87.5,
+     "size": 4
+    },
+    {
+     "day": "2026-12-01",
+     "score": 87.3,
+     "size": 4
+    },
+    {
+     "day": "2026-12-02",
+     "score": 89.1,
+     "size": 4
+    },
+    {
+     "day": "2026-12-03",
+     "score": 87.9,
+     "size": 4
+    },
+    {
+     "day": "2026-12-04",
+     "score": 87.7,
+     "size": 4
+    },
+    {
+     "day": "2026-12-05",
+     "score": 90.5,
+     "size": 4
+    }
+   ],
+   "status": "building",
+   "status_note": "Prototype KYC link in progress."
+  },
+  {
+   "id": "aad3e3aa4c",
+   "title": "Freelancers can't get paid in dollars",
+   "statement": "Freelancers lose access to USD balances because platforms freeze accounts without clear reasons.",
+   "sector": "fintech",
+   "score": 82.0,
+   "breakdown": {
+    "severity": {
+     "value": 0.85,
+     "weight": 1.0,
+     "points": 17.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.88,
+     "weight": 1.0,
+     "points": 17.6,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 1.0,
+     "weight": 0.8,
+     "points": 16.0,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 1.0,
+     "weight": 0.6,
+     "points": 12.0,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 0.55,
+     "weight": 0.7,
+     "points": 7.7,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.65,
+     "weight": 0.9,
+     "points": 11.7,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 4,
+   "source_count": 4,
+   "is_bridge": true,
+   "first_seen": "2026-11-16T02:22:28.334767Z",
+   "last_seen": "2026-12-02T04:22:28.334767Z",
+   "regions": [
+    "global",
+    "nigeria"
+   ],
+   "tiers": [
+    "africa_news",
+    "app_reviews",
+    "complaints",
+    "global_vc"
+   ],
+   "brief": {
+    "title": "Freelancers can't get paid in dollars",
+    "problem": "Nigerian freelancers wait weeks and lose close to 10% in fees receiving USD, and some get accounts frozen. Many turn to risky informal channels.",
+    "who_suffers": "Nigerian freelancers and remote workers paid by foreign clients",
+    "why_now": "Stablecoin rails have matured enough to settle cross-border payments in minutes.",
+    "global_signal": "Investors are explicitly asking for stablecoin payment rails for emerging-market workers.",
+    "local_gap": "Strong: forum posts, reviews and news all show the pain. Informal P2P is the main workaround.",
+    "mvp": "An invoice link a freelancer sends to a foreign client: the client pays by card, and the freelancer receives a stablecoin balance with a one-tap naira cash-out via a licensed partner. First user: 20 freelancers from a campus tech community.",
+    "validation_questions": [
+     "How did you receive your last foreign payment, and what did it cost?",
+     "Have you ever had funds frozen?",
+     "Would your client pay via a link you send?"
+    ],
+    "risks": [
+     "Licensing and partner dependence",
+     "FX policy changes",
+     "Fraud and chargebacks"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "Freelancers lose access to USD balances because platforms freeze accounts without clear reasons.",
+     "who": "Nigerian freelancers using USD accounts",
+     "quote": "They froze my account with my dollar balance inside",
+     "severity": 5,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "1★ review: account frozen with my dollars inside",
+     "url": "https://example.com/demo-reviews/21",
+     "source": {
+      "id": "demo-reviews",
+      "name": "Demo App Reviews",
+      "tier": "app_reviews"
+     },
+     "date": "2026-11-28T03:22:28.334767Z"
+    },
+    {
+     "problem": "Emerging-market freelancers struggle to get paid quickly because cross-border rails are slow and costly.",
+     "who": "Freelancers in emerging markets",
+     "quote": "pay workers anywhere in minutes",
+     "severity": 4,
+     "region": "global",
+     "why_now": "Stablecoin infrastructure has matured.",
+     "existing": [],
+     "title": "We want to fund: stablecoin rails for cross-border work",
+     "url": "https://example.com/demo-vc/22",
+     "source": {
+      "id": "demo-vc",
+      "name": "Demo VC Requests",
+      "tier": "global_vc"
+     },
+     "date": "2026-11-16T02:22:28.334767Z"
+    },
+    {
+     "problem": "Remote workers risk scams in informal FX channels because formal USD conversion is slow.",
+     "who": "Nigerian remote workers",
+     "quote": "accepting the risk of scams because formal routes are slow",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [
+      "P2P channels"
+     ],
+     "title": "Remote workers turn to informal channels for FX",
+     "url": "https://example.com/demo-africa-news/23",
+     "source": {
+      "id": "demo-africa-news",
+      "name": "Demo African Tech News",
+      "tier": "africa_news"
+     },
+     "date": "2026-11-30T01:22:28.334767Z"
+    },
+    {
+     "problem": "Nigerian freelancers wait weeks and lose high fees when receiving USD payments.",
+     "who": "Nigerian freelancers paid by foreign clients",
+     "quote": "the platform is still 'reviewing' it. Fees took almost 10%.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Client paid me 2 weeks ago, still haven't received it",
+     "url": "https://example.com/demo-forum/20",
+     "source": {
+      "id": "demo-forum",
+      "name": "Demo Lagos Forum",
+      "tier": "complaints"
+     },
+     "date": "2026-12-02T04:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 76.4,
+     "size": 4
+    },
+    {
+     "day": "2026-11-29",
+     "score": 79.2,
+     "size": 4
+    },
+    {
+     "day": "2026-11-30",
+     "score": 82.0,
+     "size": 4
+    },
+    {
+     "day": "2026-12-01",
+     "score": 80.8,
+     "size": 4
+    },
+    {
+     "day": "2026-12-02",
+     "score": 82.6,
+     "size": 4
+    },
+    {
+     "day": "2026-12-03",
+     "score": 77.4,
+     "size": 4
+    },
+    {
+     "day": "2026-12-04",
+     "score": 83.2,
+     "size": 4
+    },
+    {
+     "day": "2026-12-05",
+     "score": 82.0,
+     "size": 4
+    }
+   ],
+   "status": "validated",
+   "status_note": "Talked to 3 freelancers in a campus tech community; all lost >5% on fees."
+  },
+  {
+   "id": "a21baba552",
+   "title": "Failed transfers with no recovery path",
+   "statement": "Banks struggle to resolve failed transactions quickly because reconciliation across payment switches is still manual.",
+   "sector": "fintech",
+   "score": 80.1,
+   "breakdown": {
+    "severity": {
+     "value": 0.8,
+     "weight": 1.0,
+     "points": 16.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.671,
+     "weight": 1.0,
+     "points": 13.4,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 1.0,
+     "weight": 0.8,
+     "points": 16.0,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 0.7,
+     "weight": 0.6,
+     "points": 8.4,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 1.0,
+     "weight": 0.7,
+     "points": 14.0,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.68,
+     "weight": 0.9,
+     "points": 12.2,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 5,
+   "source_count": 3,
+   "is_bridge": true,
+   "first_seen": "2026-11-25T20:22:28.334767Z",
+   "last_seen": "2026-12-04T00:22:28.334767Z",
+   "regions": [
+    "nigeria"
+   ],
+   "tiers": [
+    "africa_news",
+    "app_reviews",
+    "complaints"
+   ],
+   "brief": {
+    "title": "Failed transfers with no recovery path",
+    "problem": "Nigerian users and merchants get debited for transfers that never arrive, and reversals take days with no ticket or timeline. Merchants lose sales because they cannot confirm payment at the counter.",
+    "who_suffers": "Small merchants and everyday mobile-money users in Nigeria",
+    "why_now": "Transfer volumes keep rising faster than banks' manual reconciliation.",
+    "global_signal": "None in evidence.",
+    "local_gap": "Strong: reviews, forum posts and news all describe it, and no local tool is named.",
+    "mvp": "A merchant-side 'payment confirmed' tool: the shop owner links their account and gets an instant, verifiable confirmation screen for incoming transfers, plus a dispute tracker that logs failed debits with timestamps. First user: 10 shop owners in one Lagos market.",
+    "validation_questions": [
+     "How many customers left without paying last week because you could not confirm a transfer?",
+     "What do you do today when a customer shows a screenshot?",
+     "Would you pay a small monthly fee to stop losing those sales?"
+    ],
+    "risks": [
+     "Needs bank or aggregator API access",
+     "Banks may improve alerts themselves",
+     "Trust: merchants must link accounts"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "Small merchants struggle to verify incoming transfers instantly because bank alerts are slow and fake receipts are common.",
+     "who": "Nigerian small merchants",
+     "quote": "Customers show me fake transfer screenshots.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "How do you prove a customer paid?",
+     "url": "https://example.com/demo-forum/4",
+     "source": {
+      "id": "demo-forum",
+      "name": "Demo Lagos Forum",
+      "tier": "complaints"
+     },
+     "date": "2026-11-25T20:22:28.334767Z"
+    },
+    {
+     "problem": "Banks struggle to resolve failed transactions quickly because reconciliation across payment switches is still manual.",
+     "who": "Nigerian banks and fintech ops teams",
+     "quote": "Banks say reconciliation across switches is manual.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Failed transactions remain top consumer complaint",
+     "url": "https://example.com/demo-africa-news/3",
+     "source": {
+      "id": "demo-africa-news",
+      "name": "Demo African Tech News",
+      "tier": "africa_news"
+     },
+     "date": "2026-11-28T21:22:28.334767Z"
+    },
+    {
+     "problem": "Customers debited for failed POS transactions struggle to get reversals because there is no ticketing or timeline.",
+     "who": "Bank customers paying at POS terminals",
+     "quote": "the reversal never came. No ticket number, no timeline.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "1★ review: reversal never came",
+     "url": "https://example.com/demo-reviews/1",
+     "source": {
+      "id": "demo-reviews",
+      "name": "Demo App Reviews",
+      "tier": "app_reviews"
+     },
+     "date": "2026-12-01T23:22:28.334767Z"
+    },
+    {
+     "problem": "Lagos shop owners lose sales because evening transfers hang and they cannot confirm payment arrived.",
+     "who": "Lagos small shop owners accepting bank transfers",
+     "quote": "My customers leave without paying because they cannot confirm the money arrived.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Anyone else's transfers failing every evening?",
+     "url": "https://example.com/demo-forum/2",
+     "source": {
+      "id": "demo-forum",
+      "name": "Demo Lagos Forum",
+      "tier": "complaints"
+     },
+     "date": "2026-12-02T22:22:28.334767Z"
+    },
+    {
+     "problem": "Nigerian mobile-money users struggle to recover failed transfers because they get no status visibility or real support.",
+     "who": "Nigerian mobile-money users sending P2P transfers",
+     "quote": "Four days later it is still pending and support keeps sending the same template.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "2★ review: transfer pending for 4 days",
+     "url": "https://example.com/demo-reviews/0",
+     "source": {
+      "id": "demo-reviews",
+      "name": "Demo App Reviews",
+      "tier": "app_reviews"
+     },
+     "date": "2026-12-04T00:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 76.5,
+     "size": 5
+    },
+    {
+     "day": "2026-11-29",
+     "score": 73.3,
+     "size": 5
+    },
+    {
+     "day": "2026-11-30",
+     "score": 73.1,
+     "size": 5
+    },
+    {
+     "day": "2026-12-01",
+     "score": 76.89999999999999,
+     "size": 5
+    },
+    {
+     "day": "2026-12-02",
+     "score": 76.69999999999999,
+     "size": 5
+    },
+    {
+     "day": "2026-12-03",
+     "score": 79.5,
+     "size": 5
+    },
+    {
+     "day": "2026-12-04",
+     "score": 76.3,
+     "size": 5
+    },
+    {
+     "day": "2026-12-05",
+     "score": 80.1,
+     "size": 5
+    }
+   ],
+   "status": "spotted",
+   "status_note": null
+  },
+  {
+   "id": "f825eb7355",
+   "title": "Small clinics still run on paper",
+   "statement": "Small clinics struggle with records, referrals and claims because these are still paper-based.",
+   "sector": "health",
+   "score": 79.1,
+   "breakdown": {
+    "severity": {
+     "value": 0.75,
+     "weight": 1.0,
+     "points": 15.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.898,
+     "weight": 1.0,
+     "points": 18.0,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 0.581,
+     "weight": 0.8,
+     "points": 9.3,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 1.0,
+     "weight": 0.6,
+     "points": 12.0,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 1.0,
+     "weight": 0.7,
+     "points": 14.0,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.6,
+     "weight": 0.9,
+     "points": 10.8,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 4,
+   "source_count": 4,
+   "is_bridge": true,
+   "first_seen": "2026-11-14T11:22:28.334767Z",
+   "last_seen": "2026-11-30T09:22:28.334767Z",
+   "regions": [
+    "global",
+    "nigeria"
+   ],
+   "tiers": [
+    "africa_news",
+    "ai_lab",
+    "complaints",
+    "global_vc"
+   ],
+   "brief": {
+    "title": "Small clinics still run on paper",
+    "problem": "Small clinics keep records, referrals and claims on paper. Patients pay for repeat tests when files are lost, and AI documentation tools are built for big hospitals.",
+    "who_suffers": "Small private clinics in Lagos and their patients",
+    "why_now": "AI transcription and structuring of clinical notes has become reliable and cheap.",
+    "global_signal": "An investor request and AI-lab writing both point at clinic paperwork.",
+    "local_gap": "Strong in Lagos: news and patient posts describe lost files, and no local tool is named.",
+    "mvp": "A phone-first patient record app for single clinics: snap or dictate notes, AI structures them, and a patient can carry a shareable history link to another clinic. First user: one 5-doctor clinic near UNILAG.",
+    "validation_questions": [
+     "How do you find a returning patient's history today?",
+     "How often are files lost or incomplete?",
+     "Who decides on new software in your clinic?"
+    ],
+    "risks": [
+     "Health data regulation",
+     "Clinics are cost-sensitive",
+     "Doctors resist new workflows"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "Small clinics struggle with records, referrals and claims because these are still paper-based.",
+     "who": "Owners and staff of small clinics",
+     "quote": "records, referrals and insurance claims are still on paper",
+     "severity": 4,
+     "region": "global",
+     "why_now": "AI can now transcribe and structure notes.",
+     "existing": [],
+     "title": "We want to fund: software for small clinics",
+     "url": "https://example.com/demo-vc/13",
+     "source": {
+      "id": "demo-vc",
+      "name": "Demo VC Requests",
+      "tier": "global_vc"
+     },
+     "date": "2026-11-14T11:22:28.334767Z"
+    },
+    {
+     "problem": "Lagos clinics cannot see patient history because records are kept in paper folders.",
+     "who": "Doctors in small private clinics in Lagos",
+     "quote": "Doctors say they cannot see past history when patients switch clinics.",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Lagos clinics still run on paper files",
+     "url": "https://example.com/demo-africa-news/14",
+     "source": {
+      "id": "demo-africa-news",
+      "name": "Demo African Tech News",
+      "tier": "africa_news"
+     },
+     "date": "2026-11-26T10:22:28.334767Z"
+    },
+    {
+     "problem": "Patients pay for repeat tests because small clinics lose paper records.",
+     "who": "Patients and families using small clinics",
+     "quote": "misplaced my mum's file and we had to redo all the tests",
+     "severity": 4,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Lost my mum's hospital records",
+     "url": "https://example.com/demo-forum/15",
+     "source": {
+      "id": "demo-forum",
+      "name": "Demo Lagos Forum",
+      "tier": "complaints"
+     },
+     "date": "2026-11-30T09:22:28.334767Z"
+    },
+    {
+     "problem": "Clinicians lose hours to documentation because AI tools are built for large hospitals, not small practices.",
+     "who": "Clinicians in small practices",
+     "quote": "tools are built for large hospitals",
+     "severity": 3,
+     "region": "global",
+     "why_now": "AI note-taking has become reliable.",
+     "existing": [
+      "hospital EHR scribes"
+     ],
+     "title": "How doctors use AI for documentation",
+     "url": "https://example.com/demo-lab/16",
+     "source": {
+      "id": "demo-lab",
+      "name": "Demo AI Lab Blog",
+      "tier": "ai_lab"
+     },
+     "date": "2026-11-24T08:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 76.5,
+     "size": 4
+    },
+    {
+     "day": "2026-11-29",
+     "score": 71.3,
+     "size": 4
+    },
+    {
+     "day": "2026-11-30",
+     "score": 78.1,
+     "size": 4
+    },
+    {
+     "day": "2026-12-01",
+     "score": 73.89999999999999,
+     "size": 4
+    },
+    {
+     "day": "2026-12-02",
+     "score": 73.69999999999999,
+     "size": 4
+    },
+    {
+     "day": "2026-12-03",
+     "score": 81.5,
+     "size": 4
+    },
+    {
+     "day": "2026-12-04",
+     "score": 77.3,
+     "size": 4
+    },
+    {
+     "day": "2026-12-05",
+     "score": 79.1,
+     "size": 4
+    }
+   ],
+   "status": "spotted",
+   "status_note": null
+  },
+  {
+   "id": "54ebbe5e8d",
+   "title": "Nobody can tell if their AI agent got worse",
+   "statement": "Companies struggle to test and monitor AI agents because every team rebuilds evaluation tooling internally.",
+   "sector": "ai",
+   "score": 71.5,
+   "breakdown": {
+    "severity": {
+     "value": 0.6,
+     "weight": 1.0,
+     "points": 12.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.898,
+     "weight": 1.0,
+     "points": 18.0,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 1.0,
+     "weight": 0.8,
+     "points": 16.0,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 1.0,
+     "weight": 0.6,
+     "points": 12.0,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 0.0,
+     "weight": 0.7,
+     "points": 0.0,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.75,
+     "weight": 0.9,
+     "points": 13.5,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 4,
+   "source_count": 4,
+   "is_bridge": false,
+   "first_seen": "2026-11-22T18:22:28.334767Z",
+   "last_seen": "2026-12-02T17:22:28.334767Z",
+   "regions": [
+    "global"
+   ],
+   "tiers": [
+    "ai_lab",
+    "builder_community",
+    "global_vc",
+    "jobs"
+   ],
+   "brief": {
+    "title": "Nobody can tell if their AI agent got worse",
+    "problem": "Teams shipping AI agents test prompt changes by hand or in spreadsheets, so regressions reach users. Every company is rebuilding evaluation tooling internally.",
+    "who_suffers": "Small and mid-size teams putting LLM agents into production",
+    "why_now": "Agents moved from demos to production, so mistakes now cost money.",
+    "global_signal": "Investors and AI labs both flag it explicitly.",
+    "local_gap": "No African evidence. This is a global devtools opportunity.",
+    "mvp": "A GitHub Action that runs a team's labelled test cases against every prompt change and comments precision/recall deltas on the PR. First user: a Lagos startup with an AI support bot.",
+    "validation_questions": [
+     "How did you find out about the last bad answer your agent gave?",
+     "How long does testing a prompt change take today?",
+     "What would you pay to never ship a regression again?"
+    ],
+    "risks": [
+     "Crowded space with funded players",
+     "Hard to differentiate as a student team"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "Companies struggle to test and monitor AI agents because every team rebuilds evaluation tooling internally.",
+     "who": "Startups and enterprises building AI agents",
+     "quote": "Every company we meet is building this internally, badly.",
+     "severity": 3,
+     "region": "global",
+     "why_now": "Agent adoption is accelerating.",
+     "existing": [],
+     "title": "We want to fund: evaluation infrastructure for AI agents",
+     "url": "https://example.com/demo-vc/6",
+     "source": {
+      "id": "demo-vc",
+      "name": "Demo VC Requests",
+      "tier": "global_vc"
+     },
+     "date": "2026-11-22T18:22:28.334767Z"
+    },
+    {
+     "problem": "Companies with support agents struggle with wrong answers because they lack evaluation and monitoring ownership.",
+     "who": "Companies running AI support agents",
+     "quote": "sometimes gives wrong refund answers",
+     "severity": 3,
+     "region": "global",
+     "why_now": null,
+     "existing": [],
+     "title": "Hiring: AI reliability engineer",
+     "url": "https://example.com/demo-jobs/8",
+     "source": {
+      "id": "demo-jobs",
+      "name": "Demo Job Board",
+      "tier": "jobs"
+     },
+     "date": "2026-11-29T16:22:28.334767Z"
+    },
+    {
+     "problem": "AI teams struggle to catch agent regressions because most still test prompt changes by hand.",
+     "who": "Teams shipping LLM agents to production",
+     "quote": "Most still test by hand, and regressions reach users.",
+     "severity": 3,
+     "region": "global",
+     "why_now": "Agents moved from demos to production in the last year.",
+     "existing": [],
+     "title": "Lessons from building reliable agents",
+     "url": "https://example.com/demo-lab/5",
+     "source": {
+      "id": "demo-lab",
+      "name": "Demo AI Lab Blog",
+      "tier": "ai_lab"
+     },
+     "date": "2026-11-30T19:22:28.334767Z"
+    },
+    {
+     "problem": "Small teams struggle to evaluate LLM features because their evals live in spreadsheets.",
+     "who": "Small product teams adding LLM features",
+     "quote": "Our evals are a spreadsheet.",
+     "severity": 3,
+     "region": "global",
+     "why_now": null,
+     "existing": [
+      "spreadsheets"
+     ],
+     "title": "Ask: how do you test your LLM features?",
+     "url": "https://example.com/demo-hn/7",
+     "source": {
+      "id": "demo-hn",
+      "name": "Demo Builder Forum",
+      "tier": "builder_community"
+     },
+     "date": "2026-12-02T17:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 61.9,
+     "size": 4
+    },
+    {
+     "day": "2026-11-29",
+     "score": 63.7,
+     "size": 4
+    },
+    {
+     "day": "2026-11-30",
+     "score": 69.5,
+     "size": 4
+    },
+    {
+     "day": "2026-12-01",
+     "score": 72.3,
+     "size": 4
+    },
+    {
+     "day": "2026-12-02",
+     "score": 67.1,
+     "size": 4
+    },
+    {
+     "day": "2026-12-03",
+     "score": 66.9,
+     "size": 4
+    },
+    {
+     "day": "2026-12-04",
+     "score": 69.7,
+     "size": 4
+    },
+    {
+     "day": "2026-12-05",
+     "score": 71.5,
+     "size": 4
+    }
+   ],
+   "status": "spotted",
+   "status_note": null
+  },
+  {
+   "id": "353a695bbd",
+   "title": "Lagos addresses break deliveries",
+   "statement": "Lagos delivery riders waste time on every drop because addresses are unclear and inconsistent.",
+   "sector": "logistics",
+   "score": 61.3,
+   "breakdown": {
+    "severity": {
+     "value": 0.6,
+     "weight": 1.0,
+     "points": 12.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.666,
+     "weight": 1.0,
+     "points": 13.3,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 0.943,
+     "weight": 0.8,
+     "points": 15.1,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 0.0,
+     "weight": 0.6,
+     "points": 0.0,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 0.55,
+     "weight": 0.7,
+     "points": 7.7,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.733,
+     "weight": 0.9,
+     "points": 13.2,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 3,
+   "source_count": 3,
+   "is_bridge": false,
+   "first_seen": "2026-11-27T05:22:28.334767Z",
+   "last_seen": "2026-12-01T06:22:28.334767Z",
+   "regions": [
+    "nigeria"
+   ],
+   "tiers": [
+    "africa_news",
+    "complaints",
+    "jobs"
+   ],
+   "brief": {
+    "title": "Lagos addresses break deliveries",
+    "problem": "Unclear and inconsistent Lagos addresses cause failed deliveries, with riders calling customers several times per drop and map pins landing streets away.",
+    "who_suffers": "Last-mile delivery companies, riders and online shoppers in Lagos",
+    "why_now": "E-commerce and quick delivery are growing faster than address infrastructure.",
+    "global_signal": "None in evidence.",
+    "local_gap": "Open: companies are hiring to fix it internally.",
+    "mvp": "A 'drop pin + landmark + photo' address link that customers create once and share at checkout, with rider-verified corrections. First user: one Lagos delivery startup.",
+    "validation_questions": [
+     "How many deliveries failed last week because of addresses?",
+     "What does a failed drop cost you?",
+     "Would merchants add a link at checkout?"
+    ],
+    "risks": [
+     "Network effects needed",
+     "Big map providers could fix it"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "Delivery companies struggle with failed deliveries because address matching and routing are weak.",
+     "who": "Lagos delivery companies",
+     "quote": "Our failed-delivery rate is too high.",
+     "severity": 3,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Hiring: routing engineer (Lagos)",
+     "url": "https://example.com/demo-jobs/19",
+     "source": {
+      "id": "demo-jobs",
+      "name": "Demo Job Board",
+      "tier": "jobs"
+     },
+     "date": "2026-11-27T05:22:28.334767Z"
+    },
+    {
+     "problem": "Lagos delivery riders waste time on every drop because addresses are unclear and inconsistent.",
+     "who": "Lagos last-mile delivery companies and riders",
+     "quote": "Riders call customers several times per drop.",
+     "severity": 3,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [],
+     "title": "Delivery startups blame addresses for failed deliveries",
+     "url": "https://example.com/demo-africa-news/17",
+     "source": {
+      "id": "demo-africa-news",
+      "name": "Demo African Tech News",
+      "tier": "africa_news"
+     },
+     "date": "2026-11-29T07:22:28.334767Z"
+    },
+    {
+     "problem": "Lagos residents miss deliveries because map pins and street addresses do not match.",
+     "who": "Lagos online shoppers",
+     "quote": "Google Maps puts my house two streets away.",
+     "severity": 3,
+     "region": "nigeria",
+     "why_now": null,
+     "existing": [
+      "Google Maps"
+     ],
+     "title": "Rider couldn't find my house again",
+     "url": "https://example.com/demo-forum/18",
+     "source": {
+      "id": "demo-forum",
+      "name": "Demo Lagos Forum",
+      "tier": "complaints"
+     },
+     "date": "2026-12-01T06:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 57.699999999999996,
+     "size": 3
+    },
+    {
+     "day": "2026-11-29",
+     "score": 55.5,
+     "size": 3
+    },
+    {
+     "day": "2026-11-30",
+     "score": 57.3,
+     "size": 3
+    },
+    {
+     "day": "2026-12-01",
+     "score": 58.099999999999994,
+     "size": 3
+    },
+    {
+     "day": "2026-12-02",
+     "score": 58.9,
+     "size": 3
+    },
+    {
+     "day": "2026-12-03",
+     "score": 57.699999999999996,
+     "size": 3
+    },
+    {
+     "day": "2026-12-04",
+     "score": 62.5,
+     "size": 3
+    },
+    {
+     "day": "2026-12-05",
+     "score": 61.3,
+     "size": 3
+    }
+   ],
+   "status": "spotted",
+   "status_note": null
+  },
+  {
+   "id": "f4c4133ef4",
+   "title": "Flaky tests waste engineering hours",
+   "statement": "Engineering teams waste hours weekly on flaky tests because nobody owns finding the root cause.",
+   "sector": "devtools",
+   "score": 60.3,
+   "breakdown": {
+    "severity": {
+     "value": 0.6,
+     "weight": 1.0,
+     "points": 12.0,
+     "explain": "How badly it hurts (avg 1-5 from extraction)"
+    },
+    "frequency": {
+     "value": 0.688,
+     "weight": 1.0,
+     "points": 13.8,
+     "explain": "How many independent sources mention it"
+    },
+    "trend": {
+     "value": 0.659,
+     "weight": 0.8,
+     "points": 10.5,
+     "explain": "Mentions in the last 7 days vs the weeks before"
+    },
+    "global_signal": {
+     "value": 0.7,
+     "weight": 0.6,
+     "points": 8.4,
+     "explain": "Backed by global VC / AI-lab sources (directly or via a linked cluster)"
+    },
+    "local_gap": {
+     "value": 0.0,
+     "weight": 0.7,
+     "points": 0.0,
+     "explain": "Shows up in African/Nigerian sources with no local solution named"
+    },
+    "buildability": {
+     "value": 0.867,
+     "weight": 0.9,
+     "points": 15.6,
+     "explain": "Can a 2-4 person student team ship an MVP in 4 weeks (avg 1-5)"
+    }
+   },
+   "size": 3,
+   "source_count": 3,
+   "is_bridge": false,
+   "first_seen": "2026-11-22T22:22:28.334767Z",
+   "last_seen": "2026-12-01T00:22:28.334767Z",
+   "regions": [
+    "global"
+   ],
+   "tiers": [
+    "bigtech_eng",
+    "builder_community",
+    "jobs"
+   ],
+   "brief": {
+    "title": "Flaky tests waste engineering hours",
+    "problem": "Engineering teams lose hours every week re-running flaky tests that block deploys. Only large companies have internal tooling to quarantine and rank them.",
+    "who_suffers": "Software teams with growing CI pipelines",
+    "why_now": "CI usage keeps growing and teams want AI to find root causes.",
+    "global_signal": "None in evidence.",
+    "local_gap": "No African evidence. Global devtools.",
+    "mvp": "A GitHub App that detects flaky tests from CI history, auto-quarantines them and posts a weekly 'top 5 flakiest' report. First user: an open-source repo with frequent CI failures.",
+    "validation_questions": [
+     "How many CI re-runs did your team do last week?",
+     "Who fixes flaky tests today?",
+     "Would you install a GitHub App for this?"
+    ],
+    "risks": [
+     "Existing CI vendors add this",
+     "Hard to monetise small teams"
+    ]
+   },
+   "evidence": [
+    {
+     "problem": "Companies lose developer time because CI is slow and fails randomly.",
+     "who": "Companies with large CI pipelines",
+     "quote": "Our CI takes 40 minutes and fails randomly.",
+     "severity": 3,
+     "region": "global",
+     "why_now": null,
+     "existing": [],
+     "title": "Hiring: developer productivity engineer",
+     "url": "https://example.com/demo-jobs/26",
+     "source": {
+      "id": "demo-jobs",
+      "name": "Demo Job Board",
+      "tier": "jobs"
+     },
+     "date": "2026-11-22T22:22:28.334767Z"
+    },
+    {
+     "problem": "Teams have deploys blocked by flaky tests because quarantine and ranking tooling is mostly internal.",
+     "who": "Mid-size engineering organisations",
+     "quote": "most companies do not have this",
+     "severity": 3,
+     "region": "global",
+     "why_now": null,
+     "existing": [
+      "internal tools"
+     ],
+     "title": "How we cut flaky tests by 80%",
+     "url": "https://example.com/demo-eng/25",
+     "source": {
+      "id": "demo-eng",
+      "name": "Demo Big Tech Eng",
+      "tier": "bigtech_eng"
+     },
+     "date": "2026-11-24T23:22:28.334767Z"
+    },
+    {
+     "problem": "Engineering teams waste hours weekly on flaky tests because nobody owns finding the root cause.",
+     "who": "Software engineering teams with CI pipelines",
+     "quote": "We waste hours every week re-running flaky tests.",
+     "severity": 3,
+     "region": "global",
+     "why_now": null,
+     "existing": [],
+     "title": "Ask: how do you deal with flaky tests?",
+     "url": "https://example.com/demo-hn/24",
+     "source": {
+      "id": "demo-hn",
+      "name": "Demo Builder Forum",
+      "tier": "builder_community"
+     },
+     "date": "2026-12-01T00:22:28.334767Z"
+    }
+   ],
+   "history": [
+    {
+     "day": "2026-11-28",
+     "score": 54.699999999999996,
+     "size": 3
+    },
+    {
+     "day": "2026-11-29",
+     "score": 55.5,
+     "size": 3
+    },
+    {
+     "day": "2026-11-30",
+     "score": 53.3,
+     "size": 3
+    },
+    {
+     "day": "2026-12-01",
+     "score": 55.099999999999994,
+     "size": 3
+    },
+    {
+     "day": "2026-12-02",
+     "score": 59.9,
+     "size": 3
+    },
+    {
+     "day": "2026-12-03",
+     "score": 57.699999999999996,
+     "size": 3
+    },
+    {
+     "day": "2026-12-04",
+     "score": 57.5,
+     "size": 3
+    },
+    {
+     "day": "2026-12-05",
+     "score": 60.3,
+     "size": 3
+    }
+   ],
+   "status": "killed",
+   "status_note": "Too crowded; not an African edge."
+  }
+ ],
+ "edges": [
+  {
+   "a": "f4c4133ef4",
+   "b": "54ebbe5e8d",
+   "similarity": 0.4864000082015991
+  },
+  {
+   "a": "aad3e3aa4c",
+   "b": "a21baba552",
+   "similarity": 0.5340999960899353
+  },
+  {
+   "a": "aad3e3aa4c",
+   "b": "37446eb5d5",
+   "similarity": 0.5343999862670898
+  },
+  {
+   "a": "a21baba552",
+   "b": "37446eb5d5",
+   "similarity": 0.54339998960495
+  }
+ ],
+ "sources": [
+  {
+   "id": "demo-broken",
+   "name": "Demo Broken Feed",
+   "type": "rss",
+   "tier": "africa_news",
+   "region": "africa",
+   "url": "https://example.com/broken",
+   "weight": 1.0,
+   "verify": false,
+   "state": "failing",
+   "consecutive_failures": 4,
+   "last_ok": "2026-12-01T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": "HTTP 404",
+   "last_item_count": 0,
+   "items_total": 0
+  },
+  {
+   "id": "demo-africa-news",
+   "name": "Demo African Tech News",
+   "type": "rss",
+   "tier": "africa_news",
+   "region": "africa",
+   "url": "https://example.com/news",
+   "weight": 1.2,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 7,
+   "items_total": 7
+  },
+  {
+   "id": "demo-lab",
+   "name": "Demo AI Lab Blog",
+   "type": "rss",
+   "tier": "ai_lab",
+   "region": "global",
+   "url": "https://example.com/lab",
+   "weight": 1.4,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 3,
+   "items_total": 3
+  },
+  {
+   "id": "demo-reviews",
+   "name": "Demo App Reviews",
+   "type": "play_reviews",
+   "tier": "app_reviews",
+   "region": "nigeria",
+   "url": "com.example.app",
+   "weight": 1.0,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 3,
+   "items_total": 3
+  },
+  {
+   "id": "demo-eng",
+   "name": "Demo Big Tech Eng",
+   "type": "rss",
+   "tier": "bigtech_eng",
+   "region": "global",
+   "url": "https://example.com/eng",
+   "weight": 1.1,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 2,
+   "items_total": 2
+  },
+  {
+   "id": "demo-hn",
+   "name": "Demo Builder Forum",
+   "type": "rss",
+   "tier": "builder_community",
+   "region": "global",
+   "url": "https://example.com/hn",
+   "weight": 1.2,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 3,
+   "items_total": 3
+  },
+  {
+   "id": "demo-forum",
+   "name": "Demo Lagos Forum",
+   "type": "rss",
+   "tier": "complaints",
+   "region": "nigeria",
+   "url": "https://example.com/forum",
+   "weight": 1.0,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 6,
+   "items_total": 6
+  },
+  {
+   "id": "demo-vc",
+   "name": "Demo VC Requests",
+   "type": "page",
+   "tier": "global_vc",
+   "region": "global",
+   "url": "https://example.com/vc",
+   "weight": 1.5,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 4,
+   "items_total": 4
+  },
+  {
+   "id": "demo-jobs",
+   "name": "Demo Job Board",
+   "type": "rss",
+   "tier": "jobs",
+   "region": "global",
+   "url": "https://example.com/jobs",
+   "weight": 0.9,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 3,
+   "items_total": 3
+  },
+  {
+   "id": "demo-regulator",
+   "name": "Demo Regulator Circulars",
+   "type": "html_index",
+   "tier": "regulator",
+   "region": "nigeria",
+   "url": "https://example.com/reg",
+   "weight": 1.3,
+   "verify": false,
+   "state": "healthy",
+   "consecutive_failures": 0,
+   "last_ok": "2026-12-05T00:22:28.334767Z",
+   "last_attempt": "2026-12-05T00:22:28.334767Z",
+   "last_error": null,
+   "last_item_count": 1,
+   "items_total": 1
+  }
+ ],
+ "evals": [
+  {
+   "run_at": "2026-12-05T00:22:29+00:00",
+   "prompt_version": "v2",
+   "model": "keyword-baseline",
+   "labels": {
+    "total": 24,
+    "synthetic": 24
+   },
+   "n": 24,
+   "tp": 10,
+   "fp": 0,
+   "fn": 2,
+   "tn": 12,
+   "precision": 1.0,
+   "recall": 0.833,
+   "f1": 0.909,
+   "accuracy": 0.917,
+   "sector_accuracy": 0.7,
+   "severity_mae": 1.4,
+   "cost_usd": 0.0,
+   "errors": [
+    {
+     "id": "seed-06",
+     "title": "Students struggle to find past questions",
+     "expected": true,
+     "got": false,
+     "statement": null
+    },
+    {
+     "id": "seed-08",
+     "title": "Small businesses track inventory manually",
+     "expected": true,
+     "got": false,
+     "statement": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+name: Daily radar
+
+# 05:17 UTC = 06:17 Lagos. Off the hour on purpose (GitHub delays jobs scheduled at :00).
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      fake:
+        description: "Run without an LLM (keyword baseline)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+env:
+  OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  SITE_URL: ${{ vars.SITE_URL }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      # Without DATABASE_URL, the SQLite database lives on an orphan `radar-data` branch.
+      - name: Restore SQLite database
+        if: env.DATABASE_URL == ''
+        run: |
+          if git ls-remote --exit-code origin radar-data >/dev/null 2>&1; then
+            git fetch origin radar-data --depth=1
+            git show origin/radar-data:radar.db > data/radar.db || true
+          fi
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e ".[postgres]"
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/fastembed
+          key: fastembed-bge-small-v1
+
+      - name: Run pipeline
+        env:
+          FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+        run: radar run --no-digest ${{ inputs.fake && '--fake' || '' }}
+
+      - name: Source health
+        run: radar health
+
+      - name: Save SQLite database
+        if: env.DATABASE_URL == ''
+        run: |
+          mkdir -p /tmp/radar-data && cp data/radar.db /tmp/radar-data/radar.db
+          cd /tmp/radar-data
+          git init -q -b radar-data
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add radar.db
+          git commit -qm "radar data $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" radar-data
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - name: Build dashboard
+        working-directory: web
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+        run: npm ci && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/out }
+
+      - name: Telegram digest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: radar digest
+
+  deploy:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

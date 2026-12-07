@@ -1,0 +1,4 @@
+# Your pipeline board. Edit by hand or with `radar status <cluster_id> <stage> --note "..."`.
+# Stages: spotted -> validated -> building -> shipped | killed
+# "validated" means you talked to at least one real person who has the problem.
+statuses: {}

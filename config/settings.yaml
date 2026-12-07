@@ -1,0 +1,55 @@
+# ProblemRadar runtime settings. Secrets live in environment variables, never here.
+
+llm:
+  provider: openrouter
+  base_url: "https://openrouter.ai/api/v1"
+  # Cheap, strong structured-output model. Swap freely; evals tell you which wins.
+  extract_model: "google/gemini-2.5-flash-lite"
+  brief_model: "google/gemini-2.5-flash"
+  # USD per 1M tokens, used for the cost log. Update when you change models.
+  pricing:
+    "google/gemini-2.5-flash-lite": {input: 0.10, output: 0.40}
+    "google/gemini-2.5-flash": {input: 0.30, output: 2.50}
+  max_input_chars: 12000
+  daily_budget_usd: 0.50       # pipeline stops calling the LLM once today's spend passes this
+  timeout_s: 60
+
+extract:
+  prompt_version: v2           # active prompt (radar/prompts/extract_<version>.md)
+  min_confidence: 0.55         # below this, has_problem is treated as false
+
+embed:
+  backend: fastembed           # fastembed (local, free) | hash (tests/offline)
+  model: "BAAI/bge-small-en-v1.5"
+
+cluster:
+  window_days: 60
+  min_cluster_size: 2
+  epsilon: 0.35               # HDBSCAN cluster_selection_epsilon (euclidean on unit vectors)
+  hash_epsilon: 1.0           # looser radius for the offline hash embedder (--fake)
+  # Singletons with severity >= this still surface as their own "cluster"
+  singleton_min_severity: 4
+  # Two clusters whose centroids are this similar get a graph edge.
+  # bge-small cosine runs high; tune on real data with `radar cluster -v`.
+  edge_similarity: 0.80
+  # Reuse an old cluster id when member overlap (Jaccard) is at least this
+  identity_jaccard: 0.3
+
+scoring:
+  weights:
+    severity: 1.0
+    frequency: 1.0
+    trend: 0.8
+    global_signal: 0.6
+    local_gap: 0.7
+    buildability: 0.9
+  global_tiers: [global_vc, ai_lab]
+  local_regions: [africa, nigeria]
+
+digest:
+  top_n: 5
+  min_score: 0.0
+
+site:
+  title: "ProblemRadar"
+  tagline: "Global signal. Local gaps. Real problems worth building for."

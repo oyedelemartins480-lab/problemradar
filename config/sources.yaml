@@ -1,0 +1,93 @@
+# ProblemRadar source registry
+#
+# Every source has:
+#   id        unique slug (never change it once data exists)
+#   name      display name
+#   type      rss | html_index | page | play_reviews
+#   url       feed / index page / single page / Play Store app id
+#   tier      global_vc | ai_lab | bigtech_eng | builder_community |
+#             africa_news | africa_company | regulator | complaints | app_reviews | jobs
+#   region    global | africa | nigeria
+#   weight    trust multiplier used in scoring (0.5 - 1.5)
+#   verify    true = URL not yet confirmed working. The health report will tell you.
+#
+# Optional:
+#   fetch_full   fetch the article page when the feed only has a short summary
+#   link_pattern regex an <a href> must match (html_index only)
+#   max_items    cap per run (default 25)
+#   enabled      false to switch off without deleting
+
+defaults:
+  max_items: 25
+  fetch_full: false
+  enabled: true
+  weight: 1.0
+
+sources:
+  # ---------------------------------------------------------------- global VC / startup signal
+  - {id: yc-rfs, name: "YC Requests for Startups", type: page, url: "https://www.ycombinator.com/rfs", tier: global_vc, region: global, weight: 1.5}
+  - {id: yc-blog, name: "Y Combinator Blog", type: rss, url: "https://www.ycombinator.com/blog/rss/", tier: global_vc, region: global, weight: 1.3, fetch_full: true, verify: true}
+  - {id: yc-launches, name: "Launch YC", type: html_index, url: "https://www.ycombinator.com/launches", link_pattern: "^/launches/[A-Za-z0-9]", tier: global_vc, region: global, weight: 1.2, verify: true}
+  - {id: pg-essays, name: "Paul Graham Essays", type: rss, url: "http://www.aaronsw.com/2002/feeds/pgessays.rss", tier: global_vc, region: global, weight: 1.2, fetch_full: true, max_items: 5}
+  - {id: a16z, name: "a16z", type: rss, url: "https://a16z.com/feed/", tier: global_vc, region: global, weight: 1.2, fetch_full: true, verify: true}
+  - {id: first-round, name: "First Round Review", type: rss, url: "https://review.firstround.com/rss", tier: global_vc, region: global, weight: 1.1, verify: true}
+  - {id: lenny, name: "Lenny's Newsletter", type: rss, url: "https://www.lennysnewsletter.com/feed", tier: global_vc, region: global, weight: 1.0}
+
+  # ---------------------------------------------------------------- AI labs
+  - {id: anthropic-news, name: "Anthropic News", type: html_index, url: "https://www.anthropic.com/news", link_pattern: "^/news/[a-z0-9-]+$", tier: ai_lab, region: global, weight: 1.4, max_items: 10}
+  - {id: anthropic-eng, name: "Anthropic Engineering", type: html_index, url: "https://www.anthropic.com/engineering", link_pattern: "^/engineering/[a-z0-9-]+$", tier: ai_lab, region: global, weight: 1.4, max_items: 10}
+  - {id: anthropic-econ, name: "Anthropic Economic Index", type: page, url: "https://www.anthropic.com/economic-index", tier: ai_lab, region: global, weight: 1.5, verify: true}
+  - {id: openai-news, name: "OpenAI News", type: rss, url: "https://openai.com/news/rss.xml", tier: ai_lab, region: global, weight: 1.3, fetch_full: true}
+  - {id: deepmind, name: "Google DeepMind Blog", type: rss, url: "https://deepmind.google/blog/rss.xml", tier: ai_lab, region: global, weight: 1.2, verify: true}
+  - {id: google-ai, name: "Google AI Blog", type: rss, url: "https://blog.google/technology/ai/rss/", tier: ai_lab, region: global, weight: 1.1}
+  - {id: huggingface, name: "Hugging Face Blog", type: rss, url: "https://huggingface.co/blog/feed.xml", tier: ai_lab, region: global, weight: 1.1}
+
+  # ---------------------------------------------------------------- big tech engineering
+  - {id: meta-eng, name: "Engineering at Meta", type: rss, url: "https://engineering.fb.com/feed/", tier: bigtech_eng, region: global, weight: 1.1}
+  - {id: netflix-tech, name: "Netflix TechBlog", type: rss, url: "https://netflixtechblog.com/feed", tier: bigtech_eng, region: global, weight: 1.1}
+  - {id: uber-eng, name: "Uber Engineering", type: rss, url: "https://www.uber.com/blog/engineering/rss/", tier: bigtech_eng, region: global, weight: 1.0, verify: true}
+  - {id: stripe-blog, name: "Stripe Blog", type: rss, url: "https://stripe.com/blog/feed.rss", tier: bigtech_eng, region: global, weight: 1.2}
+  - {id: cloudflare, name: "Cloudflare Blog", type: rss, url: "https://blog.cloudflare.com/rss/", tier: bigtech_eng, region: global, weight: 1.1}
+  - {id: shopify-eng, name: "Shopify Engineering", type: rss, url: "https://shopify.engineering/blog.atom", tier: bigtech_eng, region: global, weight: 1.0, verify: true}
+  - {id: airbnb-eng, name: "Airbnb Tech Blog", type: rss, url: "https://medium.com/feed/airbnb-engineering", tier: bigtech_eng, region: global, weight: 1.0}
+  - {id: github-blog, name: "GitHub Blog", type: rss, url: "https://github.blog/feed/", tier: bigtech_eng, region: global, weight: 1.0}
+
+  # ---------------------------------------------------------------- builder communities
+  - {id: hn-ask, name: "Ask HN (30+ points)", type: rss, url: "https://hnrss.org/ask?points=30", tier: builder_community, region: global, weight: 1.2, fetch_full: true}
+  - {id: hn-show, name: "Show HN (100+ points)", type: rss, url: "https://hnrss.org/show?points=100", tier: builder_community, region: global, weight: 1.0}
+  - {id: hn-front, name: "HN Front Page (250+ points)", type: rss, url: "https://hnrss.org/frontpage?points=250", tier: builder_community, region: global, weight: 1.0}
+  - {id: producthunt, name: "Product Hunt", type: rss, url: "https://www.producthunt.com/feed", tier: builder_community, region: global, weight: 0.8}
+
+  # ---------------------------------------------------------------- African tech news
+  - {id: techcabal, name: "TechCabal", type: rss, url: "https://techcabal.com/feed/", tier: africa_news, region: africa, weight: 1.2, fetch_full: true}
+  - {id: techpoint, name: "Techpoint Africa", type: rss, url: "https://techpoint.africa/feed/", tier: africa_news, region: africa, weight: 1.2, fetch_full: true}
+  - {id: benjamindada, name: "Benjamindada", type: rss, url: "https://www.benjamindada.com/rss/", tier: africa_news, region: africa, weight: 1.0, verify: true}
+  - {id: disrupt-africa, name: "Disrupt Africa", type: rss, url: "https://disrupt-africa.com/feed/", tier: africa_news, region: africa, weight: 1.0}
+  - {id: techcrunch-africa, name: "TechCrunch Africa", type: rss, url: "https://techcrunch.com/tag/africa/feed/", tier: africa_news, region: africa, weight: 1.1}
+  - {id: restofworld, name: "Rest of World", type: rss, url: "https://restofworld.org/feed/latest", tier: africa_news, region: global, weight: 1.0, verify: true}
+
+  # ---------------------------------------------------------------- African company blogs
+  - {id: paystack, name: "Paystack Blog", type: html_index, url: "https://paystack.com/blog", link_pattern: "^/blog/[a-z0-9-]+/[a-z0-9-]+", tier: africa_company, region: africa, weight: 1.1, verify: true}
+  - {id: flutterwave, name: "Flutterwave Blog", type: html_index, url: "https://flutterwave.com/ng/blog", link_pattern: "/blog/[a-z0-9-]+/?$", tier: africa_company, region: africa, weight: 1.0, verify: true}
+  - {id: moniepoint, name: "Moniepoint Blog", type: html_index, url: "https://moniepoint.com/blog", link_pattern: "/blog/[a-z0-9-]+", tier: africa_company, region: africa, weight: 1.0, verify: true}
+
+  # ---------------------------------------------------------------- regulators (titles alone are signal)
+  - {id: cbn-circulars, name: "CBN Circulars", type: html_index, url: "https://www.cbn.gov.ng/Documents/circulars.html", link_pattern: "(?i)\\.pdf$", tier: regulator, region: nigeria, weight: 1.3, title_only: true, verify: true}
+  - {id: sec-nigeria, name: "SEC Nigeria", type: rss, url: "https://sec.gov.ng/feed/", tier: regulator, region: nigeria, weight: 1.2, verify: true}
+
+  # ---------------------------------------------------------------- complaints / raw pain (Reddit RSS needs no API key)
+  - {id: r-nigeria, name: "r/Nigeria (top today)", type: rss, url: "https://www.reddit.com/r/Nigeria/top/.rss?t=day", tier: complaints, region: nigeria, weight: 1.0}
+  - {id: r-lagos, name: "r/lagos (top this week)", type: rss, url: "https://www.reddit.com/r/lagos/top/.rss?t=week", tier: complaints, region: nigeria, weight: 1.0}
+  - {id: r-africa, name: "r/Africa (top today)", type: rss, url: "https://www.reddit.com/r/Africa/top/.rss?t=day", tier: complaints, region: africa, weight: 0.9}
+  - {id: r-startups, name: "r/startups (top today)", type: rss, url: "https://www.reddit.com/r/startups/top/.rss?t=day", tier: complaints, region: global, weight: 1.0}
+  - {id: r-smallbusiness, name: "r/smallbusiness (top today)", type: rss, url: "https://www.reddit.com/r/smallbusiness/top/.rss?t=day", tier: complaints, region: global, weight: 1.0}
+  - {id: r-saas, name: "r/SaaS (top today)", type: rss, url: "https://www.reddit.com/r/SaaS/top/.rss?t=day", tier: complaints, region: global, weight: 0.9}
+  - {id: nairaland, name: "Nairaland front page", type: rss, url: "https://www.nairaland.com/feed", tier: complaints, region: nigeria, weight: 0.8, verify: true}
+
+  # ---------------------------------------------------------------- app reviews (1-3 stars only)
+  - {id: play-kuda, name: "Kuda (Play reviews)", type: play_reviews, url: "com.kudabank.app", tier: app_reviews, region: nigeria, weight: 1.0, max_items: 40, verify: true}
+  - {id: play-palmpay, name: "PalmPay (Play reviews)", type: play_reviews, url: "com.transsnet.palmpay", tier: app_reviews, region: nigeria, weight: 1.0, max_items: 40, verify: true}
+  - {id: play-opay, name: "OPay (Play reviews)", type: play_reviews, url: "team.opay.pay", tier: app_reviews, region: nigeria, weight: 1.0, max_items: 40, verify: true}
+
+  # ---------------------------------------------------------------- jobs (companies paying to fix things)
+  - {id: hn-jobs, name: "HN Who's Hiring", type: rss, url: "https://hnrss.org/whoishiring/jobs", tier: jobs, region: global, weight: 0.9, max_items: 40}

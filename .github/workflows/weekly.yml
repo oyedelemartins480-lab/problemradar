@@ -1,0 +1,41 @@
+name: Weekly report draft
+
+# Mondays 06:43 Lagos. Drafts the public "Biggest Unsolved Problems This Week" post.
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore SQLite database
+        if: env.DATABASE_URL == ''
+        run: |
+          git fetch origin radar-data --depth=1
+          git show origin/radar-data:radar.db > data/radar.db
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e ".[postgres]"
+      - run: radar weekly
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-report
+          path: reports/*.md
+      - name: Send draft to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          f=$(ls reports/*.md | tail -1)
+          if [ -n "$TELEGRAM_BOT_TOKEN" ]; then
+            curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F caption="Weekly report draft. Edit, then post." \
+              -F document=@"$f" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument" > /dev/null
+          fi
