@@ -10,7 +10,7 @@ from sqlalchemy import and_, insert, select
 
 from . import db
 from .config import load_sources, prompt, settings
-from .llm import BudgetExceeded, CachedLLM, parse_json
+from .llm import BudgetExceeded, CachedLLM, model_for, parse_json
 from .text import truncate
 
 log = logging.getLogger(__name__)
@@ -110,7 +110,7 @@ def pending_items(prompt_version: str, limit: int) -> list[dict]:
 def extract_pending(llm: CachedLLM, limit: int = 300, prompt_version: str | None = None,
                     model: str | None = None) -> dict:
     prompt_version = prompt_version or settings().get("extract.prompt_version", "v2")
-    model = model or settings().get("llm.extract_model")
+    model = model or model_for("extract")
     sources = {s.id: s for s in load_sources(include_disabled=True)}
     stats = {"processed": 0, "problems": 0, "errors": 0, "cost_usd": 0.0, "stopped_on_budget": False}
     for item in pending_items(prompt_version, limit):

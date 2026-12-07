@@ -1,13 +1,22 @@
 # ProblemRadar runtime settings. Secrets live in environment variables, never here.
 
 llm:
-  provider: openrouter
-  base_url: "https://openrouter.ai/api/v1"
-  # Cheap, strong structured-output model. Swap freely; evals tell you which wins.
-  extract_model: "google/gemini-2.5-flash-lite"
-  brief_model: "google/gemini-2.5-flash"
-  # USD per 1M tokens, used for the cost log. Update when you change models.
+  # auto = Anthropic if ANTHROPIC_API_KEY is set, otherwise OpenRouter (OPENROUTER_API_KEY).
+  provider: auto
+  models:
+    anthropic:
+      extract: "claude-haiku-5-5"
+      brief: "claude-haiku-5-5"      # try claude-sonnet-5-5 for sharper briefs (~20x the price)
+    openrouter:
+      extract: "google/gemini-2.5-flash-lite"
+      brief: "google/gemini-2.5-flash"
+  base_urls:
+    anthropic: "https://api.anthropic.com/v1"
+    openrouter: "https://openrouter.ai/api/v1"
+  # USD per 1M tokens, used for the cost log and the daily budget guard.
   pricing:
+    "claude-haiku-5-5": {input: 0.10, output: 0.50}
+    "claude-sonnet-5-5": {input: 2.00, output: 10.00}
     "google/gemini-2.5-flash-lite": {input: 0.10, output: 0.40}
     "google/gemini-2.5-flash": {input: 0.30, output: 2.50}
   max_input_chars: 12000

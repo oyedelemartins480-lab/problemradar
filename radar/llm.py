@@ -21,6 +21,10 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+class FatalLLMError(BudgetExceeded):
+    """Bad key, no credits or no access: retrying other items will fail the same way, so the stage stops."""
+
+
 @dataclass
 class LLMResponse:
     text: str
@@ -79,12 +83,70 @@ class CachedLLM:
         return resp
 
 
+def provider() -> str:
+    """Which LLM backend to use: explicit setting, else whichever key is present."""
+    chosen = (os.environ.get("RADAR_LLM_PROVIDER") or settings().get("llm.provider", "auto")).lower()
+    if chosen != "auto":
+        return chosen
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "anthropic"
+    return "openrouter"
+
+
+def model_for(purpose: str) -> str:
+    """purpose: 'extract' or 'brief'."""
+    return settings().get(f"llm.models.{provider()}.{purpose}")
+
+
+class AnthropicLLM:
+    """Claude via the Messages API. JSON is requested in the prompt and recovered
+    with parse_json; Pydantic validation downstream catches anything malformed."""
+
+    VERSION = "2023-06-01"
+
+    def __init__(self, api_key: str | None = None, base_url: str | None = None):
+        self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+        if not self.api_key:
+            raise RuntimeError("ANTHROPIC_API_KEY is not set (use --fake to run without an LLM)")
+        self.base_url = base_url or settings().get("llm.base_urls.anthropic")
+        self.client = httpx.Client(timeout=float(settings().get("llm.timeout_s", 60)))
+
+    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
+        body = {
+            "model": model,
+            "max_tokens": 1500 if purpose == "brief" else 700,
+            "temperature": 0,
+            "system": system + "\n\nRespond with the JSON object only: no prose, no code fences.",
+            "messages": [{"role": "user", "content": user}],
+        }
+        headers = {"x-api-key": self.api_key, "anthropic-version": self.VERSION, "content-type": "application/json"}
+        for attempt in range(4):
+            resp = self.client.post(f"{self.base_url}/messages", json=body, headers=headers)
+            if resp.status_code in (429, 500, 502, 503, 529) and attempt < 3:
+                time.sleep(2 ** attempt * 2)
+                continue
+            if resp.status_code >= 400:
+                # Surface Anthropic's own message (e.g. "credit balance is too low") instead of a bare status.
+                try:
+                    msg = resp.json().get("error", {}).get("message", resp.text)
+                except ValueError:
+                    msg = resp.text
+                err = FatalLLMError if resp.status_code in (400, 401, 403) else RuntimeError
+                raise err(f"Anthropic API {resp.status_code}: {msg[:300]}")
+            data = resp.json()
+            usage = data.get("usage") or {}
+            tin, tout = int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
+            text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+            return LLMResponse(text=text, tokens_in=tin, tokens_out=tout, cost_usd=price(model, tin, tout))
+        raise RuntimeError("Anthropic: retries exhausted")
+
+
 class OpenRouterLLM:
     def __init__(self, api_key: str | None = None, base_url: str | None = None):
         self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY")
         if not self.api_key:
             raise RuntimeError("OPENROUTER_API_KEY is not set (use --fake to run without an LLM)")
-        self.base_url = base_url or settings().get("llm.base_url")
+        self.base_url = base_url or settings().get("llm.base_urls.openrouter")
         self.client = httpx.Client(timeout=float(settings().get("llm.timeout_s", 60)))
 
     def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
@@ -171,7 +233,9 @@ class FakeLLM:
 
 
 def get_llm(fake: bool = False) -> CachedLLM:
-    return CachedLLM(FakeLLM() if fake else OpenRouterLLM())
+    if fake:
+        return CachedLLM(FakeLLM())
+    return CachedLLM(AnthropicLLM() if provider() == "anthropic" else OpenRouterLLM())
 
 
 def parse_json(text: str) -> dict:

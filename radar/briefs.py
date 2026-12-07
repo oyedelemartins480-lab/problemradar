@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import delete, insert, select
 
 from . import db
-from .config import load_sources, prompt, settings
-from .llm import BudgetExceeded, CachedLLM, parse_json
+from .config import load_sources, prompt
+from .llm import BudgetExceeded, CachedLLM, model_for, parse_json
 from .text import sha256
 
 log = logging.getLogger(__name__)
@@ -52,7 +52,7 @@ def _user_message(evidence: list[dict], sources: dict) -> str:
 
 def generate_briefs(llm: CachedLLM, top_n: int = 25) -> dict:
     sources = {s.id: s for s in load_sources(include_disabled=True)}
-    model = settings().get("llm.brief_model")
+    model = model_for("brief")
     with db.engine().connect() as conn:
         top = conn.execute(select(db.clusters.c.id).where(db.clusters.c.active.is_(True))
                            .order_by(db.clusters.c.score.desc()).limit(top_n)).scalars().all()

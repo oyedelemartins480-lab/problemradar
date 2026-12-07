@@ -31,6 +31,7 @@ from sqlalchemy import insert, select, update
 
 from . import db
 from .config import STAGES, load_sources, load_status, save_status, settings
+from .llm import model_for
 
 
 @contextmanager
@@ -155,7 +156,7 @@ def cmd_label(args) -> None:  # noqa: ANN001
 def cmd_eval(args) -> None:  # noqa: ANN001
     from .evals import run_eval
 
-    model = "keyword-baseline" if args.fake else (args.model or settings().get("llm.extract_model"))
+    model = "keyword-baseline" if args.fake else (args.model or model_for("extract"))
     res = run_eval(_llm(args), args.prompt, model, include_synthetic=not args.real_only)
     show = {k: res[k] for k in ("prompt_version", "model", "n", "precision", "recall", "f1", "accuracy",
                                 "sector_accuracy", "severity_mae", "cost_usd")}

@@ -123,3 +123,31 @@ def test_fake_llm_detects_pain():
 def test_store_items_handles_missing_content(fresh_db):
     with db.engine().begin() as conn:
         assert store_items(conn, src(), [RawItem(url="https://ex.com/z", title="Only a title")]) == 1
+
+
+def test_provider_selection(monkeypatch):
+    from radar.llm import model_for, provider
+
+    monkeypatch.delenv("RADAR_LLM_PROVIDER", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    assert provider() == "anthropic" and model_for("extract").startswith("claude-")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert provider() == "openrouter"
+
+
+def test_anthropic_client_parses_and_reports_errors(monkeypatch):
+    from radar.llm import AnthropicLLM
+
+    def ok(req):
+        assert req.headers["x-api-key"] == "k" and req.url.path.endswith("/messages")
+        return httpx.Response(200, json={"content": [{"type": "text", "text": '{"has_problem": false}'}],
+                                         "usage": {"input_tokens": 1000, "output_tokens": 100}})
+    llm = AnthropicLLM(api_key="k")
+    llm.client = httpx.Client(transport=httpx.MockTransport(ok))
+    r = llm.complete(system="s", user="u", model="claude-haiku-5-5", purpose="extract")
+    assert r.text == '{"has_problem": false}' and r.tokens_in == 1000 and r.cost_usd > 0
+
+    llm.client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(
+        400, json={"error": {"message": "Your credit balance is too low"}})))
+    with pytest.raises(RuntimeError, match="credit balance"):
+        llm.complete(system="s", user="u", model="claude-haiku-5-5", purpose="extract")

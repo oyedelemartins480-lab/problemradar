@@ -28,7 +28,7 @@ The demo uses **fictional sources and items** (labelled "Demo data" in the UI), 
 ## Run it for real
 
 ```bash
-cp .env.example .env            # add OPENROUTER_API_KEY (+ Telegram if you want the digest)
+cp .env.example .env            # add ANTHROPIC_API_KEY or OPENROUTER_API_KEY (+ Telegram for the digest)
 export $(grep -v '^#' .env | xargs)
 radar sources                   # validate the source registry
 radar run --no-digest           # ingest -> extract -> cluster -> brief -> export
@@ -36,12 +36,12 @@ radar health                    # which sources work, which need fixing
 cd web && npm run dev
 ```
 
-Daily cost with the default models is a few cents. A hard **daily budget guard** (`llm.daily_budget_usd`) stops LLM calls when it's reached, and every response is cached, so the same item never costs twice.
+The LLM provider is picked automatically: **Anthropic** (Claude Haiku 5.5) when `ANTHROPIC_API_KEY` is set, otherwise **OpenRouter**. Models per provider live in `config/settings.yaml`. Daily cost with the default models is a few cents. A hard **daily budget guard** (`llm.daily_budget_usd`) stops LLM calls when it's reached, and every response is cached, so the same item never costs twice.
 
 ## Deploy (free)
 
 1. Push to GitHub. In **Settings → Pages**, set the source to **GitHub Actions**.
-2. Add the secrets `OPENROUTER_API_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, and the variable `SITE_URL` (`https://<you>.github.io/problemradar`).
+2. Add the secret `ANTHROPIC_API_KEY` (or `OPENROUTER_API_KEY`), plus `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, and the variable `SITE_URL` (`https://<you>.github.io/problemradar`).
 3. Run **Actions → Daily radar → Run workflow** once. After that it runs every morning at 06:17 Lagos time.
 
 With no `DATABASE_URL`, the SQLite database is kept on an orphan `radar-data` branch. To use Postgres (Supabase/Neon), set `DATABASE_URL=postgresql+psycopg://…`. The code is the same, through SQLAlchemy Core.
@@ -83,7 +83,7 @@ Weights live in `config/settings.yaml`.
 radar label -n 50        # label real items y/n in your terminal (sector + severity optional)
 radar eval               # precision / recall / F1 / sector accuracy / severity MAE / cost
 radar eval --prompt v1   # compare prompt versions
-radar eval --model openai/gpt-4o-mini
+radar eval --model claude-sonnet-5-5
 ```
 
 Results are saved to `evals/results/` and shown on the dashboard's **Evals** page, including every false alarm and missed problem.
@@ -120,7 +120,7 @@ Add one line to `config/sources.yaml`, run `radar sources` to validate it, then 
 ## Testing
 
 ```bash
-pytest -q            # 15 tests, fully offline
+pytest -q            # 17 tests, fully offline
 ruff check radar tests
 cd web && npx tsc --noEmit && npm run build
 ```
