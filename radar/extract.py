@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy import and_, insert, select
 
 from . import db
-from .config import load_sources, prompt, settings
+from .config import load_sources, prompt, settings, stored_prompt_version
 from .llm import BudgetExceeded, CachedLLM, model_for, parse_json
 from .text import truncate
 
@@ -109,7 +109,8 @@ def pending_items(prompt_version: str, limit: int) -> list[dict]:
 
 def extract_pending(llm: CachedLLM, limit: int = 300, prompt_version: str | None = None,
                     model: str | None = None) -> dict:
-    prompt_version = prompt_version or settings().get("extract.prompt_version", "v2")
+    prompt_file = prompt_version or settings().get("extract.prompt_version", "v2")
+    prompt_version = prompt_version or stored_prompt_version()
     model = model or model_for("extract")
     sources = {s.id: s for s in load_sources(include_disabled=True)}
     stats = {"processed": 0, "problems": 0, "errors": 0, "cost_usd": 0.0, "stopped_on_budget": False}
@@ -119,7 +120,7 @@ def extract_pending(llm: CachedLLM, limit: int = 300, prompt_version: str | None
             continue
         try:
             res = extract_one(llm, title=item["title"], content=item["content"], source_name=src.name,
-                              tier=src.tier, region=src.region, prompt_version=prompt_version, model=model)
+                              tier=src.tier, region=src.region, prompt_version=prompt_file, model=model)
         except BudgetExceeded as exc:
             log.warning("%s - stopping extraction, remaining items wait for tomorrow", exc)
             stats["stopped_on_budget"] = True

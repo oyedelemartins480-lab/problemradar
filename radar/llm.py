@@ -95,6 +95,8 @@ def provider() -> str:
 
 def model_for(purpose: str) -> str:
     """purpose: 'extract' or 'brief'."""
+    if settings().raw.get("_fake"):
+        return "keyword-baseline"
     return settings().get(f"llm.models.{provider()}.{purpose}")
 
 
@@ -234,6 +236,7 @@ class FakeLLM:
 
 def get_llm(fake: bool = False) -> CachedLLM:
     if fake:
+        settings().raw["_fake"] = True
         return CachedLLM(FakeLLM())
     return CachedLLM(AnthropicLLM() if provider() == "anthropic" else OpenRouterLLM())
 

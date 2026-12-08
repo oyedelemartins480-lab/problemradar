@@ -10,7 +10,7 @@ import numpy as np
 from sqlalchemy import and_, delete, insert, select, update
 
 from . import db
-from .config import load_sources, settings
+from .config import load_sources, settings, stored_prompt_version
 from .embed import from_blob, get_embedder, to_blob
 from .text import sha256
 
@@ -27,7 +27,7 @@ def load_problems(embedder_name: str, window_days: int) -> list[dict]:
          .join(emb, and_(emb.c.extraction_id == e.c.id, emb.c.model == embedder_name))
          .where(e.c.has_problem.is_(True), i.c.fetched_at >= since,
                 # Only the active prompt's extractions, so one item never appears twice.
-                e.c.prompt_version == settings().get("extract.prompt_version", "v2")))
+                e.c.prompt_version == stored_prompt_version()))
     with db.engine().connect() as conn:
         return [dict(r) for r in conn.execute(q).mappings()]
 

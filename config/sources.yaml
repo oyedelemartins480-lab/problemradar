@@ -27,15 +27,15 @@ sources:
   # ---------------------------------------------------------------- global VC / startup signal
   - {id: yc-rfs, name: "YC Requests for Startups", type: page, url: "https://www.ycombinator.com/rfs", tier: global_vc, region: global, weight: 1.5}
   - {id: yc-blog, name: "Y Combinator Blog", type: rss, url: "https://www.ycombinator.com/blog/rss/", tier: global_vc, region: global, weight: 1.3, fetch_full: true, verify: true}
-  - {id: yc-launches, name: "Launch YC", type: html_index, url: "https://www.ycombinator.com/launches", link_pattern: "^/launches/[A-Za-z0-9]", tier: global_vc, region: global, weight: 1.2, verify: true}
+  - {id: yc-launches, name: "Launch YC", type: html_index, url: "https://www.ycombinator.com/launches", link_pattern: "^/launches/[A-Za-z0-9]", tier: global_vc, region: global, weight: 1.2, verify: true, enabled: false}  # list is rendered by JavaScript; plain fetch sees no links
   - {id: pg-essays, name: "Paul Graham Essays", type: rss, url: "http://www.aaronsw.com/2002/feeds/pgessays.rss", tier: global_vc, region: global, weight: 1.2, fetch_full: true, max_items: 5}
-  - {id: a16z, name: "a16z", type: rss, url: "https://a16z.com/feed/", tier: global_vc, region: global, weight: 1.2, fetch_full: true, verify: true}
-  - {id: first-round, name: "First Round Review", type: rss, url: "https://review.firstround.com/rss", tier: global_vc, region: global, weight: 1.1, verify: true}
+  - {id: a16z, name: "a16z", type: rss, url: "https://a16z.com/feed/", tier: global_vc, region: global, weight: 1.2, fetch_full: true, verify: true, enabled: false}  # feed URL returns 404; no public feed found (2026-12)
+  - {id: first-round, name: "First Round Review", type: rss, url: "https://review.firstround.com/rss", tier: global_vc, region: global, weight: 1.1, verify: true, enabled: false}  # site has no article feed, only a podcast feed
   - {id: lenny, name: "Lenny's Newsletter", type: rss, url: "https://www.lennysnewsletter.com/feed", tier: global_vc, region: global, weight: 1.0}
 
   # ---------------------------------------------------------------- AI labs
   - {id: anthropic-news, name: "Anthropic News", type: html_index, url: "https://www.anthropic.com/news", link_pattern: "^/news/[a-z0-9-]+$", tier: ai_lab, region: global, weight: 1.4, max_items: 10}
-  - {id: anthropic-eng, name: "Anthropic Engineering", type: html_index, url: "https://www.anthropic.com/engineering", link_pattern: "^/engineering/[a-z0-9-]+$", tier: ai_lab, region: global, weight: 1.4, max_items: 10}
+  - {id: anthropic-eng, name: "Anthropic Engineering", type: html_index, url: "https://www.anthropic.com/engineering", link_pattern: "^/(engineering|research)/[a-z0-9-]+$", tier: ai_lab, region: global, weight: 1.4, max_items: 10}
   - {id: anthropic-econ, name: "Anthropic Economic Index", type: page, url: "https://www.anthropic.com/economic-index", tier: ai_lab, region: global, weight: 1.5, verify: true}
   - {id: openai-news, name: "OpenAI News", type: rss, url: "https://openai.com/news/rss.xml", tier: ai_lab, region: global, weight: 1.3, fetch_full: true}
   - {id: deepmind, name: "Google DeepMind Blog", type: rss, url: "https://deepmind.google/blog/rss.xml", tier: ai_lab, region: global, weight: 1.2, verify: true}
@@ -68,12 +68,12 @@ sources:
 
   # ---------------------------------------------------------------- African company blogs
   - {id: paystack, name: "Paystack Blog", type: html_index, url: "https://paystack.com/blog", link_pattern: "^/blog/[a-z0-9-]+/[a-z0-9-]+", tier: africa_company, region: africa, weight: 1.1, verify: true}
-  - {id: flutterwave, name: "Flutterwave Blog", type: html_index, url: "https://flutterwave.com/ng/blog", link_pattern: "/blog/[a-z0-9-]+/?$", tier: africa_company, region: africa, weight: 1.0, verify: true}
+  - {id: flutterwave, name: "Flutterwave Blog", type: html_index, url: "https://flutterwave.com/ng/blog", link_pattern: "/blog/[a-z0-9-]+/?$", tier: africa_company, region: africa, weight: 1.0, verify: true, enabled: false}  # blog index has no post links in its HTML
   - {id: moniepoint, name: "Moniepoint Blog", type: html_index, url: "https://moniepoint.com/blog", link_pattern: "/blog/[a-z0-9-]+", tier: africa_company, region: africa, weight: 1.0, verify: true}
 
   # ---------------------------------------------------------------- regulators (titles alone are signal)
-  - {id: cbn-circulars, name: "CBN Circulars", type: html_index, url: "https://www.cbn.gov.ng/Documents/circulars.html", link_pattern: "(?i)\\.pdf$", tier: regulator, region: nigeria, weight: 1.3, title_only: true, verify: true}
-  - {id: sec-nigeria, name: "SEC Nigeria", type: rss, url: "https://sec.gov.ng/feed/", tier: regulator, region: nigeria, weight: 1.2, verify: true}
+  - {id: cbn-circulars, name: "CBN Circulars", type: html_index, url: "https://www.cbn.gov.ng/Documents/circulars.html", link_pattern: "(?i)\\.pdf$", tier: regulator, region: nigeria, weight: 1.3, title_only: true, verify: true, enabled: false}  # circular list is loaded by JavaScript
+  - {id: sec-nigeria, name: "SEC Nigeria", type: rss, url: "https://sec.gov.ng/feed/", tier: regulator, region: nigeria, weight: 1.2, verify: true, enabled: false}  # feed URL returns 404
 
   # ---------------------------------------------------------------- complaints / raw pain (Reddit RSS needs no API key)
   - {id: r-nigeria, name: "r/Nigeria (top today)", type: rss, url: "https://www.reddit.com/r/Nigeria/top/.rss?t=day", tier: complaints, region: nigeria, weight: 1.0}

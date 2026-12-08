@@ -221,6 +221,8 @@ def main(argv: list[str] | None = None) -> None:
     add("demo", cmd_demo)
 
     args = p.parse_args(argv)
+    if getattr(args, "fake", False):
+        settings().raw["_fake"] = True
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     args.fn(args)

@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import logging
+import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from sqlalchemy import insert, select, update
 
@@ -13,6 +16,7 @@ from ..text import canonical_url, sha256
 from .fetchers import FetchResult, RawItem, fetch_source
 
 log = logging.getLogger(__name__)
+HOST_GAP_S = 4.0
 
 
 @dataclass
@@ -63,15 +67,28 @@ def ingest(sources: list[Source] | None = None, workers: int = 8, only: set[str]
     with eng.begin() as conn:
         state = {s.id: _health_row(conn, s.id) for s in sources}
 
+    # Sources on the same host run one after another with a pause (Reddit rate-limits
+    # parallel hits from one IP); different hosts run in parallel.
+    by_host: dict[str, list[Source]] = defaultdict(list)
+    for s in sources:
+        host = urlsplit(s.url).netloc or s.type
+        by_host[host].append(s)
+
+    def run_host(group: list[Source]) -> dict[str, FetchResult]:
+        out: dict[str, FetchResult] = {}
+        for n, src in enumerate(group):
+            if n:
+                time.sleep(HOST_GAP_S)
+            try:
+                out[src.id] = fetch_source(src, state[src.id])
+            except Exception as exc:  # noqa: BLE001 - one bad source never stops the rest
+                out[src.id] = FetchResult(items=[], error=f"{type(exc).__name__}: {exc}")
+        return out
+
     results: dict[str, FetchResult] = {}
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(fetch_source, s, state[s.id]): s for s in sources}
-        for fut in as_completed(futures):
-            src = futures[fut]
-            try:
-                results[src.id] = fut.result()
-            except Exception as exc:  # noqa: BLE001 - one bad source never stops the rest
-                results[src.id] = FetchResult(items=[], error=f"{type(exc).__name__}: {exc}")
+        for fut in as_completed([pool.submit(run_host, g) for g in by_host.values()]):
+            results.update(fut.result())
 
     now = db.utcnow()
     with eng.begin() as conn:

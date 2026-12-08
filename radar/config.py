@@ -116,3 +116,14 @@ def database_url() -> str:
 
 def prompt(name: str) -> str:
     return (PROMPTS_DIR / f"{name}.md").read_text(encoding="utf-8")
+
+
+def fake_mode() -> bool:
+    return bool(settings().raw.get("_fake"))
+
+
+def stored_prompt_version() -> str:
+    """Version label stored on extractions. Keyword-baseline (--fake) runs are kept
+    apart from real LLM runs, so a later real run re-extracts every item."""
+    base = settings().get("extract.prompt_version", "v2")
+    return f"{base}-kw" if fake_mode() else base

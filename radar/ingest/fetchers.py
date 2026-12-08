@@ -13,7 +13,10 @@ import httpx
 from ..config import Source
 from ..text import absolutize, extract_links, html_to_text, sha256
 
-USER_AGENT = "ProblemRadar/1.0 (+https://github.com/oyedelemartins480-lab/problemradar)"
+# A browser-style UA that still names the bot honestly; some CDNs reject unknown agents outright.
+USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 "
+              "ProblemRadar/1.0 (+https://github.com/oyedelemartins480-lab/problemradar)")
+ACCEPT = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/html;q=0.8, */*;q=0.5"
 TIMEOUT = httpx.Timeout(20.0, connect=10.0)
 MIN_FULLTEXT = 600
 
@@ -37,7 +40,7 @@ class FetchResult:
 
 
 def _client() -> httpx.Client:
-    return httpx.Client(headers={"User-Agent": USER_AGENT, "Accept-Language": "en"},
+    return httpx.Client(headers={"User-Agent": USER_AGENT, "Accept": ACCEPT, "Accept-Language": "en"},
                         timeout=TIMEOUT, follow_redirects=True)
 
 
