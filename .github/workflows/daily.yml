@@ -4,6 +4,11 @@ name: Daily radar
 on:
   schedule:
     - cron: "17 5 * * *"
+  # Also run (and redeploy the site) whenever the app itself changes on main.
+  # LLM responses are cached and spend is capped daily, so reruns stay cheap.
+  push:
+    branches: [main]
+    paths: ["radar/**", "config/**", "web/**", ".github/workflows/daily.yml"]
   workflow_dispatch:
     inputs:
       fake:
