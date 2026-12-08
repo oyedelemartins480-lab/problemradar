@@ -117,7 +117,8 @@ class AnthropicLLM:
         body = {
             "model": model,
             "max_tokens": 1500 if purpose == "brief" else 700,
-            "temperature": 0,
+            # No `temperature`: current Claude models reject it (400). Determinism comes from the
+            # strict JSON contract in the prompt plus validation downstream.
             "system": system + "\n\nRespond with the JSON object only: no prose, no code fences.",
             "messages": [{"role": "user", "content": user}],
         }

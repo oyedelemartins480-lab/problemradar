@@ -61,7 +61,7 @@ jobs:
         run: radar health
 
       - name: Save SQLite database
-        if: env.DATABASE_URL == ''
+        if: always() && env.DATABASE_URL == ''
         run: |
           mkdir -p /tmp/radar-data && cp data/radar.db /tmp/radar-data/radar.db
           cd /tmp/radar-data

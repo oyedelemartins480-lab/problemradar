@@ -70,6 +70,8 @@ def cmd_extract(args) -> None:  # noqa: ANN001
     with tracked("extract") as box:
         box["stats"] = extract_pending(_llm(args), limit=args.limit)
     print(json.dumps(box["stats"]))
+    if box["stats"].get("fatal"):
+        args._fatal = box["stats"]["fatal"]
 
 
 def cmd_cluster(args) -> None:  # noqa: ANN001
@@ -122,6 +124,9 @@ def cmd_run(args) -> None:  # noqa: ANN001
     if not args.no_digest:
         cmd_digest(args)
     print(f"pipeline finished in {time.time() - t0:.1f}s")
+    if getattr(args, "_fatal", None):
+        # Fail the run so GitHub shows a red X instead of a misleading green tick.
+        sys.exit(f"LLM error, no problems extracted: {args._fatal}")
 
 
 def cmd_health(args) -> None:  # noqa: ANN001
@@ -225,6 +230,8 @@ def main(argv: list[str] | None = None) -> None:
         settings().raw["_fake"] = True
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    for noisy in ("trafilatura", "httpx", "htmldate", "courlan"):
+        logging.getLogger(noisy).setLevel(logging.ERROR)
     args.fn(args)
 
 

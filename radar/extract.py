@@ -10,7 +10,7 @@ from sqlalchemy import and_, insert, select
 
 from . import db
 from .config import load_sources, prompt, settings, stored_prompt_version
-from .llm import BudgetExceeded, CachedLLM, model_for, parse_json
+from .llm import BudgetExceeded, CachedLLM, FatalLLMError, model_for, parse_json
 from .text import truncate
 
 log = logging.getLogger(__name__)
@@ -121,6 +121,10 @@ def extract_pending(llm: CachedLLM, limit: int = 300, prompt_version: str | None
         try:
             res = extract_one(llm, title=item["title"], content=item["content"], source_name=src.name,
                               tier=src.tier, region=src.region, prompt_version=prompt_file, model=model)
+        except FatalLLMError as exc:
+            log.error("%s - stopping extraction (fix the key/config and rerun)", exc)
+            stats["fatal"] = str(exc)
+            break
         except BudgetExceeded as exc:
             log.warning("%s - stopping extraction, remaining items wait for tomorrow", exc)
             stats["stopped_on_budget"] = True

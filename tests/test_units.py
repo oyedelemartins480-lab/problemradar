@@ -140,6 +140,7 @@ def test_anthropic_client_parses_and_reports_errors(monkeypatch):
 
     def ok(req):
         assert req.headers["x-api-key"] == "k" and req.url.path.endswith("/messages")
+        assert "temperature" not in json.loads(req.content)  # current Claude models reject it
         return httpx.Response(200, json={"content": [{"type": "text", "text": '{"has_problem": false}'}],
                                          "usage": {"input_tokens": 1000, "output_tokens": 100}})
     llm = AnthropicLLM(api_key="k")
