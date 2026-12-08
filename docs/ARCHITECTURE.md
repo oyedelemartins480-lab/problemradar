@@ -31,13 +31,23 @@ Each stage reads from the DB, writes to the DB and is idempotent. Run any stage 
 
 ## Clustering
 
-1. Embed `problem_statement | who_suffers | sector` with bge-small (384-d, L2-normalised).
-2. HDBSCAN (euclidean on unit vectors ≈ cosine), `min_cluster_size=2`, `cluster_selection_epsilon` set in config. No k to guess.
-3. Noise points with severity ≥ 4 still surface as singletons. One severe complaint is worth seeing.
-4. **Identity:** each new group takes the id of the previous cluster with the highest Jaccard overlap (≥ 0.3); otherwise it gets a new content-hash id.
-5. **Edges:** cosine between centroids ≥ `edge_similarity`. A local cluster linked to a global-tier cluster inherits a 0.7 global signal and can become a bridge.
+1. Each problem carries a brand-free `pattern` (≤12 words, no company or country names), so "Kuda locked my account" and "PalmPay froze my account" read the same.
+2. Embed `pattern | who_suffers | sector` with bge-small (384-d, L2-normalised).
+3. **Average-linkage agglomerative clustering** on cosine distance: groups merge while the average similarity between their members stays ≥ `cluster.similarity` (0.75).
+4. Problems that stay alone still surface when severity ≥ 4. One severe complaint is worth seeing.
+5. **Identity:** each new group takes the id of the previous cluster with the highest Jaccard overlap (≥ 0.3); otherwise it gets a new content-hash id.
+6. **Edges:** cosine between centroids ≥ `edge_similarity`. A local cluster linked to a global-tier cluster inherits a 0.7 global signal and can become a bridge.
 
-Tuning: real bge cosine values run high (0.6–0.9). Start with `epsilon: 0.35` and `edge_similarity: 0.80`, then adjust after looking at a week of real clusters.
+### Why not HDBSCAN (what the first live runs showed)
+
+The first version used HDBSCAN. On the first real run (78 problems) it either labelled almost everything as noise (74/78) or, with a looser radius, merged 28 unrelated AI problems into one blob, and at some settings it crashed inside scikit-learn. Average linkage was tested at thresholds 0.72 / 0.75 / 0.78 on the same data: 0.75 produced 15 coherent groups (e.g. six "account locked without explanation, support never responds" complaints across different banking apps) with no mixed groups worth worrying about, so it became the default.
+
+## LLM call design (lessons from the first live runs)
+
+- Claude Haiku 5.5 thinks by default and thinking counts toward `max_tokens`. With a 700-token cap, 53 of 300 answers were cut off mid-JSON. Now: `output_config.effort = "low"`, a generous `max_tokens`, and **structured outputs** (`output_config.format` with a JSON schema). Broken answers dropped from 53/300 to 1/300 and problems found rose from 26 to 78 on the same items, at ~$0.12 per 300 items.
+- Current Claude models reject `temperature`; a 400 like that is treated as fatal so the run stops after one call instead of failing 300 times, and the workflow goes red.
+- Unparseable answers are stored with the raw text for debugging, then retried on the next run.
+- The response cache key includes the schema and a request revision, so changing the request shape never replays stale answers.
 
 ## Failure modes and handling
 

@@ -33,13 +33,13 @@ embed:
 
 cluster:
   window_days: 60
-  min_cluster_size: 2
-  epsilon: 0.50               # tuned on real bge-small data 2026-12-08 (0.55 starts merging distinct problems); HDBSCAN cluster_selection_epsilon (euclidean on unit vectors)
-  hash_epsilon: 1.0           # looser radius for the offline hash embedder (--fake)
-  # Singletons with severity >= this still surface as their own "cluster"
+  # Average-linkage clustering: problems group while their average cosine similarity >= this.
+  # Tuned on real data 2026-12-08: 0.72 starts merging distinct problems, 0.78 splits true duplicates.
+  similarity: 0.75
+  hash_similarity: 0.45       # offline hash embedder (--fake / tests) is much noisier
+  # Problems that stay alone still surface when severity >= this
   singleton_min_severity: 4
   # Two clusters whose centroids are this similar get a graph edge.
-  # bge-small cosine runs high; tune on real data with `radar cluster -v`.
   edge_similarity: 0.80
   # Reuse an old cluster id when member overlap (Jaccard) is at least this
   identity_jaccard: 0.3

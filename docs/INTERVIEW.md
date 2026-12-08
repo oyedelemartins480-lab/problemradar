@@ -18,8 +18,9 @@ Fill in the brackets with **your real numbers** once the system has run for a fe
 
 | Question | Short answer |
 |---|---|
+| What broke when you went live? | Claude's thinking ate the token budget, so 18% of answers were cut off. I switched to structured outputs plus low effort: broken answers went from 53/300 to 1/300 and recall roughly tripled. |
 | How do you know the LLM is right? | Hand-labelled set, precision/recall per prompt × model, error review on the Evals page. Low-confidence outputs are demoted. |
-| Why HDBSCAN, not k-means? | The number of problems is unknown and changes daily; HDBSCAN finds density clusters and labels noise instead of forcing every point into a cluster. |
+| How did you choose the clustering method? | I started with HDBSCAN, then tested it on the first real run: it left 74 of 78 problems as noise or merged unrelated ones. I compared average-linkage agglomerative clustering at three thresholds on the same data and picked 0.75 cosine. It's deterministic and the groups were coherent. I also made the LLM write a brand-free 'pattern' per problem so the same pain at different companies groups together. |
 | How do clusters keep ids when you re-cluster? | Each new cluster takes the old id with the highest Jaccard member overlap (≥ 0.3). |
 | What breaks most? | Sources. That's why health is first-class: isolated failures, a health page, a strict mode for CI. |
 | How do you control cost? | Response cache keyed by content hash, a daily budget guard, briefs only regenerated when members change, cheap model for extraction and a stronger one only for briefs. |

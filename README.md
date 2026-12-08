@@ -8,7 +8,7 @@ Its edge is the **bridge detector**. It flags problems that global investors or 
 
 ```
  50 sources ──▶ ingest ──▶ LLM extract ──▶ embed ──▶ cluster ──▶ score ──▶ brief ──▶ export ──▶ dashboard + Telegram
- (RSS, HTML,    (dedupe,    (structured     (bge-    (HDBSCAN,    (6 explainable  (LLM, only     (static    (GitHub Pages,
+ (RSS, HTML,    (dedupe,    (structured     (bge-    (avg-link,   (6 explainable  (LLM, only     (static    (GitHub Pages,
   Play reviews)  health)     JSON, evals)    small)   stable ids)   components)     on change)     JSON)      daily digest)
 ```
 
@@ -55,9 +55,9 @@ With no `DATABASE_URL`, the SQLite database is kept on an orphan `radar-data` br
 | Stage | What it does | Engineering detail |
 |---|---|---|
 | **Ingest** | RSS, HTML index pages (blogs without feeds), single pages that change (YC RFS, Economic Index), Play Store 1–3★ reviews | Conditional GET (ETag/Last-Modified), retries with backoff, URL canonicalisation and dedupe, per-source health tracking. One bad source never stops the run |
-| **Extract** | LLM turns each item into `{has_problem, problem_statement, who_suffers, sector, region, evidence_quote, why_now, severity, buildability, confidence}` | Versioned prompts, Pydantic validation, invariant enforcement, response cache, daily budget guard, cost log |
+| **Extract** | LLM turns each item into `{has_problem, problem_statement, pattern, who_suffers, sector, region, evidence_quote, why_now, severity, buildability, confidence}` | Versioned prompts, Pydantic validation, invariant enforcement, response cache, daily budget guard, cost log |
 | **Embed** | `BAAI/bge-small-en-v1.5` via fastembed, local CPU, free | Only new problems are embedded |
-| **Cluster** | HDBSCAN groups near-duplicates; related clusters get graph edges | **Stable cluster ids** across runs (Jaccard membership matching), so your board status and score history survive re-clustering |
+| **Cluster** | Average-linkage clustering on brand-free problem patterns groups the same problem across companies; related clusters get graph edges | **Stable cluster ids** across runs (Jaccard membership matching), so your board status and score history survive re-clustering |
 | **Score** | 0–100 from six components | Each component is stored with its explanation, so the UI shows *why* a problem ranks where it does |
 | **Brief** | One-page brief: problem, who, why now, global signal, local gap, 4-week MVP, 3 validation questions, risks | Regenerated only when a cluster's members change |
 | **Deliver** | Static JSON → Next.js dashboard on GitHub Pages; Telegram digest; weekly report draft | Zero servers |

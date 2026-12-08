@@ -32,16 +32,23 @@ def load_problems(embedder_name: str, window_days: int) -> list[dict]:
         return [dict(r) for r in conn.execute(q).mappings()]
 
 
-def group(vectors: np.ndarray, min_size: int, epsilon: float = 0.35) -> np.ndarray:
-    """HDBSCAN labels (-1 = noise). Density-based, so we never have to guess k."""
-    n = len(vectors)
-    if n < max(3, min_size):
-        return np.full(n, -1)
-    from sklearn.cluster import HDBSCAN
+def group(vectors: np.ndarray, similarity: float) -> np.ndarray:
+    """Average-linkage agglomerative clustering on cosine distance.
 
-    model = HDBSCAN(min_cluster_size=max(2, min_size), min_samples=1, metric="euclidean",
-                    cluster_selection_epsilon=epsilon, allow_single_cluster=True, copy=True)
-    return model.fit_predict(vectors)
+    Two groups merge only while the AVERAGE similarity between their members stays
+    >= `similarity`. Chosen over HDBSCAN after testing on real data (2026-12-08):
+    with tens of short problem statements HDBSCAN either left everything as noise or
+    merged unrelated problems into one blob; average linkage gave coherent groups and
+    is deterministic. Returns -1 for items that stay alone."""
+    n = len(vectors)
+    if n < 2:
+        return np.full(n, -1)
+    from sklearn.cluster import AgglomerativeClustering
+
+    labels = AgglomerativeClustering(n_clusters=None, metric="cosine", linkage="average",
+                                     distance_threshold=1 - similarity).fit_predict(vectors)
+    counts = np.bincount(labels)
+    return np.where(counts[labels] > 1, labels, -1)
 
 
 def _jaccard(a: set[int], b: set[int]) -> float:
@@ -94,9 +101,9 @@ def run_clustering(embedder=None) -> dict:  # noqa: ANN001
 
     sources = {s.id: s for s in load_sources(include_disabled=True)}
     vecs = np.stack([from_blob(r["vector"]) for r in rows])
-    # Hash embeddings (offline/test mode) are much noisier than real ones, so they get a looser radius.
-    eps_key = "cluster.hash_epsilon" if embedder.name.startswith("hash") else "cluster.epsilon"
-    labels = group(vecs, int(cfg.get("cluster.min_cluster_size", 2)), float(cfg.get(eps_key, 0.35)))
+    # Hash embeddings (offline/test mode) are much noisier than real ones, so they get a looser bar.
+    sim_key = "cluster.hash_similarity" if embedder.name.startswith("hash") else "cluster.similarity"
+    labels = group(vecs, float(cfg.get(sim_key, 0.75)))
 
     buckets: dict[int, list[int]] = defaultdict(list)
     singleton_min = int(cfg.get("cluster.singleton_min_severity", 4))
