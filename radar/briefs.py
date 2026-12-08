@@ -28,6 +28,20 @@ class Brief(BaseModel):
     risks: list[str] = Field(default_factory=list)
 
 
+BRIEF_SCHEMA = {
+    "type": "object",
+    "properties": {
+        **{k: {"type": "string"} for k in ("title", "problem", "who_suffers", "why_now", "global_signal",
+                                           "local_gap", "mvp")},
+        "validation_questions": {"type": "array", "items": {"type": "string"}},
+        "risks": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["title", "problem", "who_suffers", "why_now", "global_signal", "local_gap", "mvp",
+                 "validation_questions", "risks"],
+    "additionalProperties": False,
+}
+
+
 def cluster_evidence(cluster_id: str) -> list[dict]:
     e, i, cm = db.extractions, db.items, db.cluster_members
     q = (select(e.c.id, e.c.problem_statement, e.c.who_suffers, e.c.evidence_quote, e.c.why_now, e.c.region,
@@ -67,7 +81,7 @@ def generate_briefs(llm: CachedLLM, top_n: int = 25) -> dict:
             continue
         try:
             resp = llm.complete(system=prompt(f"brief_{PROMPT_VERSION}"), user=_user_message(evidence, sources),
-                                model=model, purpose="brief")
+                                model=model, purpose="brief", schema=BRIEF_SCHEMA)
             brief = Brief.model_validate(parse_json(resp.text))
         except BudgetExceeded as exc:
             log.warning("%s - remaining briefs wait", exc)

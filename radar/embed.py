@@ -79,13 +79,15 @@ def from_blob(b: bytes) -> np.ndarray:
 
 
 def embed_text_for(row: dict) -> str:
-    return " | ".join(x for x in (row.get("problem_statement"), row.get("who_suffers"), row.get("sector")) if x)
+    """The brand-free pattern groups the same problem across companies; fall back to the statement."""
+    head = row.get("pattern") or row.get("problem_statement")
+    return " | ".join(x for x in (head, row.get("who_suffers"), row.get("sector")) if x)
 
 
 def embed_pending(embedder=None, batch: int = 64) -> int:  # noqa: ANN001
     embedder = embedder or get_embedder()
     e, emb = db.extractions, db.embeddings
-    q = (select(e.c.id, e.c.problem_statement, e.c.who_suffers, e.c.sector)
+    q = (select(e.c.id, e.c.problem_statement, e.c.pattern, e.c.who_suffers, e.c.sector)
          .outerjoin(emb, and_(emb.c.extraction_id == e.c.id, emb.c.model == embedder.name))
          .where(e.c.has_problem.is_(True), emb.c.extraction_id.is_(None)))
     with db.engine().connect() as conn:

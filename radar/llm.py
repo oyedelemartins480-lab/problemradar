@@ -16,6 +16,9 @@ from . import db
 from .config import settings
 from .text import sha256
 
+# Bump when the request shape changes, so cached answers from the old shape are not reused.
+REQUEST_REV = "2"
+
 
 class BudgetExceeded(RuntimeError):
     pass
@@ -35,7 +38,8 @@ class LLMResponse:
 
 
 class LLM(Protocol):
-    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse: ...
+    def complete(self, *, system: str, user: str, model: str, purpose: str,
+                 schema: dict | None = None) -> LLMResponse: ...
 
 
 def price(model: str, tokens_in: int, tokens_out: int) -> float:
@@ -66,8 +70,10 @@ class CachedLLM:
         self.backend = backend
         self.budget = budget_usd if budget_usd is not None else float(settings().get("llm.daily_budget_usd", 0.5))
 
-    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
-        key = sha256(f"{model}\x00{system}\x00{user}")
+    def complete(self, *, system: str, user: str, model: str, purpose: str,
+                 schema: dict | None = None) -> LLMResponse:
+        sig = json.dumps(schema, sort_keys=True) if schema else ""
+        key = sha256(f"{model}\x00{system}\x00{user}\x00{sig}\x00{REQUEST_REV}")
         with db.engine().connect() as conn:
             row = conn.execute(select(db.llm_cache).where(db.llm_cache.c.key == key)).mappings().first()
         if row:
@@ -75,7 +81,7 @@ class CachedLLM:
                                cached=True)
         if spent_today() >= self.budget:
             raise BudgetExceeded(f"daily LLM budget ${self.budget:.2f} reached")
-        resp = self.backend.complete(system=system, user=user, model=model, purpose=purpose)
+        resp = self.backend.complete(system=system, user=user, model=model, purpose=purpose, schema=schema)
         with db.engine().begin() as conn:
             conn.execute(insert(db.llm_cache).values(key=key, response=resp.text, tokens_in=resp.tokens_in,
                                                      tokens_out=resp.tokens_out, created_at=db.utcnow()))
@@ -113,14 +119,20 @@ class AnthropicLLM:
         self.base_url = base_url or settings().get("llm.base_urls.anthropic")
         self.client = httpx.Client(timeout=float(settings().get("llm.timeout_s", 60)))
 
-    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
+    def complete(self, *, system: str, user: str, model: str, purpose: str,
+                 schema: dict | None = None) -> LLMResponse:
+        # Haiku 5.5 thinks by default and thinking counts toward max_tokens, so leave generous room
+        # (you pay only for tokens used). Low effort: these are simple classification/summary jobs.
+        # No `temperature`: current Claude models reject it.
+        output_config: dict = {"effort": "low"}
+        if schema:
+            output_config["format"] = {"type": "json_schema", "schema": schema}
         body = {
             "model": model,
-            "max_tokens": 1500 if purpose == "brief" else 700,
-            # No `temperature`: current Claude models reject it (400). Determinism comes from the
-            # strict JSON contract in the prompt plus validation downstream.
+            "max_tokens": 8000 if purpose == "brief" else 4000,
             "system": system + "\n\nRespond with the JSON object only: no prose, no code fences.",
             "messages": [{"role": "user", "content": user}],
+            "output_config": output_config,
         }
         headers = {"x-api-key": self.api_key, "anthropic-version": self.VERSION, "content-type": "application/json"}
         for attempt in range(4):
@@ -140,6 +152,8 @@ class AnthropicLLM:
             usage = data.get("usage") or {}
             tin, tout = int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
             text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+            if data.get("stop_reason") == "max_tokens":
+                raise RuntimeError(f"Anthropic: answer cut off at max_tokens ({tout} output tokens)")
             return LLMResponse(text=text, tokens_in=tin, tokens_out=tout, cost_usd=price(model, tin, tout))
         raise RuntimeError("Anthropic: retries exhausted")
 
@@ -152,7 +166,8 @@ class OpenRouterLLM:
         self.base_url = base_url or settings().get("llm.base_urls.openrouter")
         self.client = httpx.Client(timeout=float(settings().get("llm.timeout_s", 60)))
 
-    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
+    def complete(self, *, system: str, user: str, model: str, purpose: str,
+                 schema: dict | None = None) -> LLMResponse:
         body = {
             "model": model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -192,7 +207,8 @@ class FakeLLM:
         "gov": r"government|regulat|policy|circular|cbn|compliance",
     }
 
-    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
+    def complete(self, *, system: str, user: str, model: str, purpose: str,
+                 schema: dict | None = None) -> LLMResponse:
         if purpose == "brief":
             return LLMResponse(text=json.dumps(self._brief(user)))
         body = user.split("CONTENT:", 1)[-1]
@@ -205,6 +221,7 @@ class FakeLLM:
         out = {
             "has_problem": has,
             "problem_statement": (f"{title_text}: {sentence}"[:240] if has else None),
+            "pattern": (sentence[:90] if has else None),
             "who_suffers": "users described in the source" if has else None,
             "sector": sector,
             "region": "africa" if re.search(r"nigeria|lagos|africa|naira|kenya|ghana", body, re.I) else "global",

@@ -288,7 +288,7 @@ class ReplayLLM:
         self.by_title = {t: (g, ex) for (_, _, t, _, g, ex) in ITEMS}
         self.group_by_statement = {ex[0]: g for (_, _, _, _, g, ex) in ITEMS if ex}
 
-    def complete(self, *, system: str, user: str, model: str, purpose: str) -> LLMResponse:
+    def complete(self, *, system: str, user: str, model: str, purpose: str, schema: dict | None = None) -> LLMResponse:
         if purpose == "brief":
             first = re.search(r"- PROBLEM:\s*(.+)", user).group(1).strip()
             return LLMResponse(text=json.dumps(BRIEFS[self.group_by_statement[first]]), tokens_in=900, tokens_out=450)

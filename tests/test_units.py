@@ -140,15 +140,59 @@ def test_anthropic_client_parses_and_reports_errors(monkeypatch):
 
     def ok(req):
         assert req.headers["x-api-key"] == "k" and req.url.path.endswith("/messages")
-        assert "temperature" not in json.loads(req.content)  # current Claude models reject it
+        body = json.loads(req.content)
+        assert "temperature" not in body  # current Claude models reject it
+        assert body["output_config"]["effort"] == "low" and body["max_tokens"] >= 4000
         return httpx.Response(200, json={"content": [{"type": "text", "text": '{"has_problem": false}'}],
                                          "usage": {"input_tokens": 1000, "output_tokens": 100}})
     llm = AnthropicLLM(api_key="k")
     llm.client = httpx.Client(transport=httpx.MockTransport(ok))
-    r = llm.complete(system="s", user="u", model="claude-haiku-5-5", purpose="extract")
+    r = llm.complete(system="s", user="u", model="claude-haiku-5-5", purpose="extract",
+                     schema={"type": "object", "properties": {}, "required": [], "additionalProperties": False})
     assert r.text == '{"has_problem": false}' and r.tokens_in == 1000 and r.cost_usd > 0
 
     llm.client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(
         400, json={"error": {"message": "Your credit balance is too low"}})))
     with pytest.raises(RuntimeError, match="credit balance"):
         llm.complete(system="s", user="u", model="claude-haiku-5-5", purpose="extract")
+
+
+def test_anthropic_flags_truncated_answers():
+    from radar.llm import AnthropicLLM
+
+    llm = AnthropicLLM(api_key="k")
+    llm.client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, json={
+        "content": [{"type": "text", "text": '{"has_problem": tr'}], "stop_reason": "max_tokens",
+        "usage": {"input_tokens": 10, "output_tokens": 4000}})))
+    with pytest.raises(RuntimeError, match="cut off"):
+        llm.complete(system="s", user="u", model="claude-haiku-5-5", purpose="extract")
+
+
+def test_invalid_extractions_are_retried(fresh_db):
+    from sqlalchemy import insert, select
+
+    from radar.extract import drop_invalid, pending_items
+
+    with db.engine().begin() as conn:
+        store_items(conn, src(), [RawItem(url="https://ex.com/r", title="t", content="c")])
+        iid = conn.execute(select(db.items.c.id)).scalar()
+        conn.execute(insert(db.extractions).values(item_id=iid, prompt_version="v3", model="m", has_problem=False,
+                                                   raw={"_error": "bad json"}, created_at=db.utcnow()))
+    assert pending_items("v3", 10) == []
+    assert drop_invalid("v3") == 1
+    assert len(pending_items("v3", 10)) == 1
+
+
+def test_db_migration_adds_pattern_column(tmp_path):
+    import sqlite3
+
+    from sqlalchemy import inspect
+
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE extractions (id INTEGER PRIMARY KEY, item_id INTEGER, prompt_version TEXT, model TEXT, "
+                "has_problem BOOLEAN, problem_statement TEXT)")
+    con.commit()
+    con.close()
+    eng = db.engine(f"sqlite:///{path}")
+    assert "pattern" in {c["name"] for c in inspect(eng).get_columns("extractions")}

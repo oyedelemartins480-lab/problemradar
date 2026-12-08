@@ -69,6 +69,7 @@ extractions = Table(
     Column("model", String(120), nullable=False),
     Column("has_problem", Boolean, nullable=False),
     Column("problem_statement", Text),
+    Column("pattern", Text),
     Column("who_suffers", Text),
     Column("sector", String(40), index=True),
     Column("region", String(20)),
@@ -195,7 +196,24 @@ def _make(url: str) -> Engine:
             cur.execute("PRAGMA foreign_keys=ON")
             cur.close()
     metadata.create_all(eng)
+    _migrate(eng)
     return eng
+
+
+# Columns added after the first release. create_all() never alters existing tables.
+_ADDED_COLUMNS = {"extractions": {"pattern": "TEXT"}}
+
+
+def _migrate(eng: Engine) -> None:
+    from sqlalchemy import inspect, text
+
+    insp = inspect(eng)
+    with eng.begin() as conn:
+        for table, cols in _ADDED_COLUMNS.items():
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, sqltype in cols.items():
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {sqltype}"))
 
 
 def set_engine(eng: Engine) -> None:

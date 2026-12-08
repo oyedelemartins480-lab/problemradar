@@ -24,7 +24,7 @@ llm:
   timeout_s: 60
 
 extract:
-  prompt_version: v2           # active prompt (radar/prompts/extract_<version>.md)
+  prompt_version: v3           # active prompt (radar/prompts/extract_<version>.md)
   min_confidence: 0.55         # below this, has_problem is treated as false
 
 embed:
@@ -34,7 +34,7 @@ embed:
 cluster:
   window_days: 60
   min_cluster_size: 2
-  epsilon: 0.35               # HDBSCAN cluster_selection_epsilon (euclidean on unit vectors)
+  epsilon: 0.50               # tuned on real bge-small data 2026-12-08 (0.55 starts merging distinct problems); HDBSCAN cluster_selection_epsilon (euclidean on unit vectors)
   hash_epsilon: 1.0           # looser radius for the offline hash embedder (--fake)
   # Singletons with severity >= this still surface as their own "cluster"
   singleton_min_severity: 4
